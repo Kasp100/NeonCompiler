@@ -32,7 +32,7 @@ public:
 	void visit(const neon_compiler::ast::nodes::FunctionCall& node) override;
 	void visit(const neon_compiler::ast::nodes::SimpleRead& node) override;
 	void visit(const neon_compiler::ast::nodes::OptionalEmpty& node) override;
-	void visit(const neon_compiler::ast::nodes::PackageFunctionDeclaration& node) override;
+	void visit(const neon_compiler::ast::nodes::ModuleFunctionDeclaration& node) override;
 	void visit(const neon_compiler::ast::nodes::OperatorModule& node) override;
 	void visit(const neon_compiler::ast::nodes::OperatorDeclaration& node) override;
 	void visit(const neon_compiler::ast::nodes::OperatorFunctionDeclaration& node) override;

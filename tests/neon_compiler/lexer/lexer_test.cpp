@@ -43,8 +43,8 @@ TEST_CASE("Keywords are parsed correctly")
 	const std::vector<neon_compiler::Token> tokens = lexer.take_tokens();
 	CHECK(tokens.size() == 5);
 
-	CHECK(tokens[0].get_type() == neon_compiler::TokenType::PACKAGE);
-	CHECK(tokens[1].get_type() == neon_compiler::TokenType::PACKAGE_MEMBER_INTERFACE);
+	CHECK(tokens[0].get_type() == neon_compiler::TokenType::MODULE);
+	CHECK(tokens[1].get_type() == neon_compiler::TokenType::MODULE_MEMBER_INTERFACE);
 	CHECK(tokens[2].get_type() == neon_compiler::TokenType::MUT);
 	CHECK(tokens[3].get_type() == neon_compiler::TokenType::COLON);
 	CHECK(tokens[4].get_type() == neon_compiler::TokenType::END_OF_FILE);

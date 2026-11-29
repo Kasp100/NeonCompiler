@@ -29,7 +29,7 @@ namespace neon_compiler::ast::nodes
 	struct FunctionCall;
 	struct SimpleRead;
 	struct OptionalEmpty;
-	struct PackageFunctionDeclaration;
+	struct ModuleFunctionDeclaration;
 	struct OperatorModule;
 	struct OperatorDeclaration;
 	struct OperatorFunctionDeclaration;
@@ -71,7 +71,7 @@ public:
 	virtual void visit(const nodes::FunctionCall& node) = 0;
 	virtual void visit(const nodes::SimpleRead& node) = 0;
 	virtual void visit(const nodes::OptionalEmpty& node) = 0;
-	virtual void visit(const nodes::PackageFunctionDeclaration& node) = 0;
+	virtual void visit(const nodes::ModuleFunctionDeclaration& node) = 0;
 	virtual void visit(const nodes::OperatorModule& node) = 0;
 	virtual void visit(const nodes::OperatorDeclaration& node) = 0;
 	virtual void visit(const nodes::OperatorFunctionDeclaration& node) = 0;

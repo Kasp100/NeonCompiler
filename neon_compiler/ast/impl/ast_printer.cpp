@@ -27,10 +27,10 @@ void ASTPrinter::visit(const nodes::FileNode& node)
 
 	print_prefix();
 	print("pkg ");
-	print(node.package.to_string());
+	print(node.module.to_string());
 	print_line();
 
-	for(const neon_compiler::ast::PackageMemberID& import : node.imports)
+	for(const neon_compiler::ast::ModuleMemberID& import : node.imports)
 	{
 		print_prefix();
 		print("import ");
@@ -46,7 +46,7 @@ void ASTPrinter::visit(const nodes::FileNode& node)
 		print_line();
 	}
 
-	for(const std::unique_ptr<nodes::PackageMember>& pm : node.package_members)
+	for(const std::unique_ptr<nodes::ModuleMember>& pm : node.module_members)
 	{
 		pm->accept(*this);
 	}
@@ -329,7 +329,7 @@ void ASTPrinter::visit(const nodes::OptionalEmpty& node)
 	print_line();
 }
 
-void ASTPrinter::visit(const nodes::PackageFunctionDeclaration& node)
+void ASTPrinter::visit(const nodes::ModuleFunctionDeclaration& node)
 {
 	print_prefix();
 	print_access(node.access);
@@ -692,12 +692,12 @@ void ASTPrinter::print_access(const nodes::Access& a) const
 		print("exclusive { ");
 
 		bool first{true};
-		for(const nodes::PackageMemberPattern& pmp : a.patterns)
+		for(const nodes::ModuleMemberPattern& pmp : a.patterns)
 		{
 			if(first) { first = false; }
 			else { print(", "); }
 
-			print_package_member_pattern(pmp);
+			print_module_member_pattern(pmp);
 		}
 		
 		print(" }");
@@ -705,28 +705,28 @@ void ASTPrinter::print_access(const nodes::Access& a) const
 	}
 }
 
-void ASTPrinter::print_package_member_pattern(const nodes::PackageMemberPattern& pmp) const
+void ASTPrinter::print_module_member_pattern(const nodes::ModuleMemberPattern& pmp) const
 {
 	switch (pmp.type)
 	{
-	case nodes::PackageMemberPatternType::PACKAGE_WITHOUT_SUBPACKAGES:
+	case nodes::ModuleMemberPatternType::MODULEWITHOUT_SUBMODULES:
 		print("shallow pkg ");
 		break;
-	case nodes::PackageMemberPatternType::PACKAGE_WITH_SUBPACKAGES:
+	case nodes::ModuleMemberPatternType::MODULE_WITH_SUBMODULES:
 		print("deep pkg ");
 		break;
 	default:
 		break;
 	}
 	
-	if(pmp.package_member_identifier.has_value())
+	if(pmp.module_member_identifier.has_value())
 	{
-		print(pmp.package_member_identifier.value().to_string());
+		print(pmp.module_member_identifier.value().to_string());
 	}
 
 	if(pmp.supertype.has_value())
 	{
-		if(pmp.package_member_identifier.has_value()) { print(" "); }
+		if(pmp.module_member_identifier.has_value()) { print(" "); }
 		print("extends ");
 		print(pmp.supertype.value().to_string());
 	}

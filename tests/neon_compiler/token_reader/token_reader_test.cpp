@@ -8,7 +8,7 @@ using namespace neon_compiler;
 
 static const std::vector<Token> TEST_TOKENS
 {
-	Token{TokenType::PACKAGE, reading::SourcePosition{0, 0, 0}, 0},
+	Token{TokenType::MODULE, reading::SourcePosition{0, 0, 0}, 0},
 	Token{TokenType::IDENTIFIER, reading::SourcePosition{0, 0, 0}, 0},
 	Token{TokenType::END_STATEMENT, reading::SourcePosition{0, 0, 0}, 0},
 	Token{TokenType::IDENTIFIER, reading::SourcePosition{0, 0, 0}, 0},
@@ -22,12 +22,12 @@ TEST_CASE("Token reader works")
 	TokenReader tr{tokens};
 
 	// Act & Assert
-	CHECK(tr.peek().get_type() == TokenType::PACKAGE);
+	CHECK(tr.peek().get_type() == TokenType::MODULE);
 	CHECK(tr.peek(1).get_type() == TokenType::IDENTIFIER);
 	CHECK(tr.peek(2).get_type() == TokenType::END_STATEMENT);
 	CHECK(tr.peek(9).get_type() == TokenType::END_OF_FILE);
 	CHECK(tr.end_of_file_reached() == false);
-	CHECK(tr.consume().get_type() == TokenType::PACKAGE);
+	CHECK(tr.consume().get_type() == TokenType::MODULE);
 	CHECK(tr.consume(1).get_type() == TokenType::END_STATEMENT);
 	CHECK(tr.end_of_file_reached() == false);
 	CHECK(tr.consume().get_type() == TokenType::IDENTIFIER);

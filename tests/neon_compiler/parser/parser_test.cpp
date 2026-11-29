@@ -11,7 +11,7 @@ TEST_CASE("Fyunctions are parsed correctly")
 	// Arrange
 	std::vector<Token> tokens
 	{
-		Token{TokenType::PACKAGE, reading::SourcePosition{0,0,0}, 0},
+		Token{TokenType::MODULE, reading::SourcePosition{0,0,0}, 0},
 		Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, ""},
 		Token{TokenType::RETURN_TYPE_VOID, reading::SourcePosition{0,0,0}, 0},
 		Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, "main"}

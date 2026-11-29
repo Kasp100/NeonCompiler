@@ -18,7 +18,7 @@ enum class AnalysisEntryType
 	LITERAL_STRING,
 	DECLARATION,
 	REFERENCE,
-	PACKAGE
+	MODULE
 };
 
 enum class AnalysisSeverity

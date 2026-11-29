@@ -87,7 +87,7 @@ void Compiler::generate_analysis() const
 
 	for(Parser& parser : parsers)
 	{
-		parser.parse_operators_and_register_package_declaration();
+		parser.parse_operators_and_register_module_declaration();
 	}
 
 	std::shared_ptr<OperatorTable> operator_table = std::make_shared<OperatorTable>();

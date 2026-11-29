@@ -15,8 +15,8 @@ CXXFLAGS = \
 -fno-omit-frame-pointer \
 -fmax-errors=1
 
-# List of package directories
-DEFAULT_PACKAGE_DIRS := . \
+# List of module directories
+DEFAULT_MODULE_DIRS := . \
 logging \
 file_reading \
 reading \
@@ -32,13 +32,13 @@ IS_TEST := $(if $(MAKECMDGOALS),true,false)
 
 # Change if tests are being run
 ifeq ($(IS_TEST),true)
-PACKAGE_DIRS := $(MAKECMDGOALS)
+MODULE_DIRS := $(MAKECMDGOALS)
 else
-PACKAGE_DIRS := $(DEFAULT_PACKAGE_DIRS)
+MODULE_DIRS := $(DEFAULT_MODULE_DIRS)
 endif
 
-# Collect all source files from the _package.txt files
-SOURCES := $(foreach dir, $(PACKAGE_DIRS), $(addprefix $(dir)/, $(shell cat $(dir)/_package.txt)))
+# Collect all source files from the _module.txt files
+SOURCES := $(foreach dir, $(MODULE_DIRS), $(addprefix $(dir)/, $(shell cat $(dir)/_module.txt)))
 
 # Append ".cpp" to each source file name
 SOURCES_CPP := $(addsuffix .cpp, $(SOURCES))
@@ -53,14 +53,14 @@ endif
 # Default target
 all: $(TARGET)
 
-$(PACKAGE_DIRS): $(TARGET)
+$(MODULE_DIRS): $(TARGET)
 
 # Rule to create the executable directly from source files
 $(TARGET): $(SOURCES_CPP)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 	@if [ "$(IS_TEST)" = "true" ]; then \
 		echo "Building and running test: $@"; \
-		echo "Using packages: $(PACKAGE_DIRS)"; \
+		echo "Using modules: $(MODULE_DIRS)"; \
 		./$(TARGET); \
 		rm -f $(TARGET); \
 	fi

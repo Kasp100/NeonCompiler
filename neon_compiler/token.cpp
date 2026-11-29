@@ -60,7 +60,7 @@ std::optional<std::string_view> Token::get_lexeme() const
 
 std::optional<TokenType> Token::keyword_to_token_type(std::string_view word)
 {
-	     if (word == "pkg")                   return TokenType::PACKAGE;
+	     if (word == "module")                return TokenType::MODULE;
 	else if (word == "import")                return TokenType::IMPORT;
 	else if (word == "public")                return TokenType::ACCESS_PUBLIC;
 	else if (word == "implementers")          return TokenType::ACCESS_IMPLEMENTERS;
@@ -79,8 +79,8 @@ std::optional<TokenType> Token::keyword_to_token_type(std::string_view word)
 	else if (word == "own")                   return TokenType::REF_TYPE_OWN;
 	else if (word == "shared")                return TokenType::REF_TYPE_SHARED;
 	else if (word == "borrow")                return TokenType::REF_TYPE_BORROW;
-	else if (word == "operator_module")       return TokenType::PACKAGE_MEMBER_OPERATOR_MODULE;
-	else if (word == "type")                  return TokenType::PACKAGE_MEMBER_TYPE;
+	else if (word == "operator_module")       return TokenType::MODULE_MEMBER_OPERATOR_MODULE;
+	else if (word == "type")                  return TokenType::MODULE_MEMBER_TYPE;
 	else if (word == "abstract")              return TokenType::ABSTRACT;
 	else if (word == "semi_abstract")         return TokenType::SEMI_ABSTRACT;
 	else if (word == "operator")              return TokenType::OPERATOR;

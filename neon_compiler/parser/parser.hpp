@@ -13,7 +13,7 @@
 #include "../token_reader.hpp"
 #include "../analysis/analysis_entry.hpp"
 #include "../analysis/analysis_reporter.hpp"
-#include "../ast/package_member_id.hpp"
+#include "../ast/module_member_id.hpp"
 #include "../../logging/logger.hpp"
 
 namespace neon_compiler::parser
@@ -24,21 +24,21 @@ namespace error_messages
 	constexpr std::string_view UNEXPECTED_END_OF_FILE =
 		"Unexpected end of file. A terminating token is missing. Statements end with `;`, and blocks end with `}`.";
 
-	constexpr std::string_view INVALID_PACKAGE_DECLARATION =
-		"Invalid package declaration. Package declarations use valid identifiers. "
-		"`::` separates subpackages, e.g., `pkg my_project::my_package::my_subpackage`.";
+	constexpr std::string_view INVALID_MODULE_DECLARATION =
+		"Invalid module declaration. Module declarations use valid identifiers. "
+		"`::` separates submodules, e.g., `pkg my_project::my_module::my_submodule`.";
 
 	constexpr std::string_view MISSING_IDENTIFIER =
 		"Expected an identifier. Keywords and other tokens are not valid identifiers.";
 
-	constexpr std::string_view PROTECTED_PACKAGE_MEMBER =
-		"`protected` is only valid for type members, not package members.";
+	constexpr std::string_view PROTECTED_MODULE_MEMBER =
+		"`protected` is only valid for type members, not module members.";
 
 	constexpr std::string_view INVALID_FILE_LEVEL_TOKEN =
 		"Invalid token at file scope. See the language documentation.";
 
 	constexpr std::string_view INVALID_IMPORT_STATEMENT =
-		"Expected a package member reference (e.g., `my_package::my_class`) in the import statement.";
+		"Expected a module member reference (e.g., `my_module::my_class`) in the import statement.";
 
 	constexpr std::string_view INVALID_DECLARATION_NAME =
 		"Invalid declaration name. Keywords and other tokens are not valid names.";
@@ -58,16 +58,16 @@ namespace error_messages
 	constexpr std::string_view MISSING_SEMICOLON_OR_FAILED_TO_PARSE_EXPRESSION =
 		"Expected `;` or a valid expression. The required operator module may not be active in this scope.";
 
-	constexpr std::string_view MISSING_SECOND_PACKAGE_MEMBER_PATTERN =
-		"Expected a second package member pattern.";
+	constexpr std::string_view MISSING_SECOND_MODULE_MEMBER_PATTERN =
+		"Expected a second module member pattern.";
 
-	constexpr std::string_view INVALID_PACKAGE_MEMBER_PATTERN__EXPECTED_CLOSING_BRACKET =
-		"Invalid package member pattern. Expected `}`.";
+	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN__EXPECTED_CLOSING_BRACKET =
+		"Invalid module member pattern. Expected `}`.";
 
-	constexpr std::string_view INVALID_PACKAGE_MEMBER_PATTERN__EXPECTED_PKG =
-		"Invalid package member pattern. Expected `pkg` after `shallow` or `deep`.";
+	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN__EXPECTED_PKG =
+		"Invalid module member pattern. Expected `pkg` after `shallow` or `deep`.";
 
-	constexpr std::string_view INVALID_PACKAGE_MEMBER_PATTERN_PART__EXPECTED_CLOSING_BRACKET =
+	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN_PART__EXPECTED_CLOSING_BRACKET =
 		"Expected `)` to end the parameter declaration.";
 
 	constexpr std::string_view INVALID_SUBORDINATION =
@@ -105,7 +105,7 @@ namespace error_recovery
 {
 	constexpr std::string_view PLACEHOLDER_NAME = "err_name";
 	constexpr std::string_view PLACEHOLDER_TYPE_NAME = "err_type";
-	const neon_compiler::ast::PackageMemberID PLACEHOLDER_TYPE_ID{std::vector<std::string>{std::string{PLACEHOLDER_TYPE_NAME}}};
+	const neon_compiler::ast::ModuleMemberID PLACEHOLDER_TYPE_ID{std::vector<std::string>{std::string{PLACEHOLDER_TYPE_NAME}}};
 }
 
 using OperatorMap = std::unordered_map<std::string, std::vector<std::shared_ptr<const neon_compiler::parser::Operator>>>;
@@ -122,10 +122,10 @@ public:
 		std::shared_ptr<OperatorMap> init_operator_map
 	);
 
-	/** Should be run first in the parsing phase to register package declaration and parse operator modules. */
-	void parse_operators_and_register_package_declaration();
+	/** Should be run first in the parsing phase to register module declaration and parse operator modules. */
+	void parse_operators_and_register_module_declaration();
 
-	/** Should be run second in the parsing phase to parse other package member types. */
+	/** Should be run second in the parsing phase to parse other module member types. */
 	void parse_and_build_ast(std::shared_ptr<neon_compiler::parser::OperatorTable> operator_table);
 private:
 	std::shared_ptr<logging::Logger> logger;
@@ -135,8 +135,8 @@ private:
 	neon_compiler::ast::nodes::FileNode* file_node;
 
 	/** Mapping from reference name to declaration path */
-	std::unordered_map<std::string, neon_compiler::ast::PackageMemberID> imports;
-	/** Mapping from package member identifier to operator lists */
+	std::unordered_map<std::string, neon_compiler::ast::ModuleMemberID> imports;
+	/** Mapping from module member identifier to operator lists */
 	std::shared_ptr<OperatorMap> operator_map;
 
 	void skip_until_statement_end();
@@ -152,7 +152,7 @@ private:
 		std::optional<std::string> info = std::nullopt
 	);
 
-	void append_ast(std::unique_ptr<neon_compiler::ast::nodes::PackageMember> node);
+	void append_ast(std::unique_ptr<neon_compiler::ast::nodes::ModuleMember> node);
 
 	std::optional<neon_compiler::ast::nodes::UseStatement> parse_use_statement_after_keyword();
 
@@ -163,22 +163,22 @@ private:
 	);
 	const std::vector<std::shared_ptr<const neon_compiler::parser::Operator>>* find_operators
 	(
-		neon_compiler::ast::PackageMemberID package_member_id
+		neon_compiler::ast::ModuleMemberID module_member_id
 	);
 
-	std::optional<neon_compiler::ast::PackageMemberID> parse_identifier
+	std::optional<neon_compiler::ast::ModuleMemberID> parse_identifier
 	(
 		neon_compiler::analysis::AnalysisEntryType id_type,
 		neon_compiler::analysis::AnalysisSeverity id_severity,
 		bool no_report = false
 	);
-	void register_package_declaration();
-	void report_package_declaration();
+	void register_module_declaration();
+	void report_module_declaration();
 	void parse_and_register_import_statement_after_keyword();
 	neon_compiler::ast::nodes::Access parse_access(bool no_report = false);
-	neon_compiler::ast::nodes::PackageMemberPattern parse_package_member_pattern(bool no_report);
+	neon_compiler::ast::nodes::ModuleMemberPattern parse_module_member_pattern(bool no_report);
 
-	void parse_package_member
+	void parse_module_member
 	(
 		const neon_compiler::ast::nodes::Access& access,
 		std::shared_ptr<neon_compiler::parser::OperatorTable> operator_table

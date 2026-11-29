@@ -7,7 +7,7 @@
 #include <vector>
 #include <variant>
 #include "../ast_node.hpp"
-#include "../package_member_id.hpp"
+#include "../module_member_id.hpp"
 #include "../../token.hpp"
 
 // forward declaration
@@ -19,13 +19,13 @@ namespace neon_compiler::parser
 namespace neon_compiler::ast::nodes
 {
 
-struct PackageMember : ASTNode
+struct ModuleMember : ASTNode
 {
-	PackageMemberID id;
+	ModuleMemberID id;
 
-	explicit PackageMember
+	explicit ModuleMember
 	(
-		PackageMemberID init_id
+		ModuleMemberID init_id
 	) :
 		id{std::move(init_id)}
 	{}
@@ -36,11 +36,11 @@ struct Statement : ASTNode {};
 /** Use statement to enable an operator module or extension module. */
 struct UseStatement : Statement
 {
-	neon_compiler::ast::PackageMemberID operator_module_id;
+	neon_compiler::ast::ModulemberID operator_module_id;
 
 	explicit UseStatement
 	(
-		neon_compiler::ast::PackageMemberID init_operator_module_id
+		neon_compiler::ast::ModuleberID init_operator_module_id
 	) :
 		operator_module_id{std::move(init_operator_module_id)}
 	{}
@@ -57,14 +57,14 @@ struct FileNode : ASTNode
 {
 	/** File path */
 	std::string file;
-	/** File package declaration */
-	neon_compiler::ast::PackageMemberID package{};
+	/** File module declaration */
+	neon_compiler::ast::ModuleMemberID module{};
 	/** Imports */
-	std::vector<neon_compiler::ast::PackageMemberID> imports;
+	std::vector<neon_compiler::ast::ModuleMemberID> imports;
 	/** File-level "use" statements */
 	std::vector<neon_compiler::ast::nodes::UseStatement> use_statements;
-	/** Package members declared in this file */
-	std::vector<std::unique_ptr<PackageMember>> package_members;
+	/** Module members declared in this file */
+	std::vector<std::unique_ptr<ModuleMember>> module_members;
 
 	explicit FileNode
 	(
@@ -91,19 +91,19 @@ struct Root : ASTNode
 	}
 };
 
-enum class PackageMemberPatternType
+enum class ModuleMemberPatternType
 {
 	INHERITANCE_ONLY,
-	PACKAGE_MEMBER,
-	PACKAGE_WITHOUT_SUBPACKAGES,
-	PACKAGE_WITH_SUBPACKAGES
+	MODULE_MEMBER,
+	MODULE_WITHOUT_SUBMODULES,
+	MODULE_WITH_SUBMODULES
 };
 
-struct PackageMemberPattern
+struct ModuleMemberPattern
 {
-	PackageMemberPatternType type;
-	std::optional<PackageMemberID> package_member_identifier; // Empty if type is INHERITANCE_ONLY.
-	std::optional<PackageMemberID> supertype = std::nullopt; // Present if matching by inheritance
+	ModuleMemberPatternType type;
+	std::optional<ModuleMemberID> module_member_identifier; // Empty if type is INHERITANCE_ONLY.
+	std::optional<ModuleMemberID> supertype = std::nullopt; // Present if matching by inheritance
 };
 
 enum class AccessType
@@ -118,8 +118,8 @@ struct Access
 {
 	/** The explicit access type, empty means there was no keyword */
 	std::optional<AccessType> explicit_type;
-	/** The set of package member patterns that determine who can use for the "exclusive" access type. */
-	std::vector<PackageMemberPattern> patterns;
+	/** The set of module member patterns that determine who can use for the "exclusive" access type. */
+	std::vector<ModuleMemberPattern> patterns;
 };
 
 enum class MutabilityMode
@@ -155,7 +155,7 @@ struct ReferenceType : ASTNode
 	/** Whether mutations are allowed through this reference */
 	bool mut;
 	/** The name of the type */
-	PackageMemberID type_id;
+	ModuleMemberID type_id;
 	/** Generic arguments */
 	std::vector<GenericArgument> generic_arguments;
 
@@ -164,7 +164,7 @@ struct ReferenceType : ASTNode
 		bool init_opt,
 		std::optional<MutabilityMode> init_explicit_mutability_mode,
 		bool init_mut,
-		PackageMemberID init_type_id,
+		ModuleMemberID init_type_id,
 		std::vector<GenericArgument> init_generic_arguments = std::vector<GenericArgument>{}
 	) :
 		opt{init_opt},
@@ -212,7 +212,7 @@ struct VariableDeclaration : ASTNode
 
 using ParameterDeclarationList = std::vector<VariableDeclaration>;
 
-struct ConstantDeclaration : PackageMember
+struct ConstantDeclaration : ModuleMember
 {
 	/** The access which determines who can use this constant */
 	Access access;
@@ -222,10 +222,10 @@ struct ConstantDeclaration : PackageMember
     explicit ConstantDeclaration
     (
 		Access init_access,
-		PackageMemberID init_id,
+		ModuleMemberID init_id,
         VariableDeclaration init_constant
     ) :
-		PackageMember
+		ModuleMember
 		{
 			std::move(init_id)
 		},
@@ -322,19 +322,19 @@ struct FunctionDeclaration : ASTNode
 	{}
 };
 
-struct PackageFunctionDeclaration : FunctionDeclaration, PackageMember
+struct ModuleFunctionDeclaration : FunctionDeclaration, ModuleMember
 {
 	/** Whether this is a compile-time function */
 	bool compile_time;
 	/** Function body */
 	CodeBlock body;
 
-	explicit PackageFunctionDeclaration
+	explicit ModuleFunctionDeclaration
 	(
 		Access init_access,
 		bool init_compile_time,
 		std::optional<ReferenceType> init_return_type,
-		PackageMemberID init_id,
+		ModuleMemberID init_id,
 		std::vector<GenericParameter> init_generic_parameters,
 		ParameterDeclarationList init_parameters,
 		bool init_share_mut,
@@ -350,7 +350,7 @@ struct PackageFunctionDeclaration : FunctionDeclaration, PackageMember
 			init_share_mut,
 			init_effect_io
 		},
-		PackageMember
+		ModuleMember
 		{
 			std::move(init_id)
 		},
@@ -416,9 +416,9 @@ struct MethodDeclaration : FunctionDeclaration
 	}
 };
 
-struct TypeDeclaration : PackageMember
+struct TypeDeclaration : ModuleMember
 {
-	/** The access which determines who can use this package member */
+	/** The access which determines who can use this module member */
 	Access access;
 	/** The type's abstraction level */
 	TypeAbstractionLevel abstraction_level;
@@ -433,12 +433,12 @@ struct TypeDeclaration : PackageMember
 	(
 		Access init_access,
 		TypeAbstractionLevel init_abstraction_level,
-		PackageMemberID init_id,
+		ModuleMemberID init_id,
 		std::vector<ConstantDeclaration> init_constants,
 		std::vector<FieldDeclaration> init_fields,
 		std::vector<MethodDeclaration> init_methods
 	) :
-		PackageMember
+		ModuleMember
 		{
 			std::move(init_id)
 		},
@@ -569,7 +569,7 @@ struct OperatorFunctionDeclaration : ASTNode
 	}
 };
 
-struct OperatorModule : PackageMember
+struct OperatorModule : ModuleMember
 {
 	/** The access which determines who can use this expression grammar */
 	Access access;
@@ -581,11 +581,11 @@ struct OperatorModule : PackageMember
 	explicit OperatorModule
 	(
 		Access init_access,
-		PackageMemberID init_id,
+		ModuleMemberID init_id,
 		std::vector<OperatorDeclaration> init_operators,
 		std::vector<OperatorFunctionDeclaration> init_functions
 	) :
-		PackageMember
+		ModuleMember
 		{
 			std::move(init_id)
 		},

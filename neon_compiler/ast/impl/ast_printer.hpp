@@ -32,7 +32,7 @@ public:
 	void visit(const nodes::FunctionCall& node) override;
 	void visit(const nodes::SimpleRead& node) override;
 	void visit(const nodes::OptionalEmpty& node) override;
-	void visit(const nodes::PackageFunctionDeclaration& node) override;
+	void visit(const nodes::ModuleFunctionDeclaration& node) override;
 	void visit(const nodes::OperatorModule& node) override;
 	void visit(const nodes::OperatorDeclaration& node) override;
 	void visit(const nodes::OperatorFunctionDeclaration& node) override;
@@ -51,7 +51,7 @@ private:
 	void print_prefix() const;
 	void print_line() const;
 	void print_access(const nodes::Access& a) const;
-	void print_package_member_pattern(const nodes::PackageMemberPattern& pmp) const;
+	void print_module_member_pattern(const nodes::ModuleMemberPattern& pmp) const;
 	void print_generic_arguments(const std::vector<nodes::GenericArgument>& generic_args) const;
 	void print_generic_parameters(const std::vector<nodes::GenericParameter>& generic_params) const;
 };

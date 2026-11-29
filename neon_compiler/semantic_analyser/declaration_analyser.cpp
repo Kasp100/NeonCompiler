@@ -118,7 +118,7 @@ void DeclarationAnalyser::visit(const OptionalEmpty& node)
 
 }
 
-void DeclarationAnalyser::visit(const PackageFunctionDeclaration& node)
+void DeclarationAnalyser::visit(const ModuleFunctionDeclaration& node)
 {
 
 }

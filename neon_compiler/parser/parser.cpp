@@ -21,9 +21,9 @@ Parser::Parser
 	operator_map{init_operator_map}
 {}
 
-void Parser::parse_operators_and_register_package_declaration()
+void Parser::parse_operators_and_register_moduleeclaration()
 {
-	register_package_declaration();
+	register_module_declaration();
 
 	while(!reader.end_of_file_reached())
 	{
@@ -45,7 +45,7 @@ void Parser::parse_operators_and_register_package_declaration()
 
 		token_type = reader.consume().get_type();
 
-		if(token_type == TokenType::PACKAGE_MEMBER_OPERATOR_MODULE)
+		if(token_type == TokenType::MODULE_MEMBER_OPERATOR_MODULE)
 		{
 			parse_operators();
 		}
@@ -61,7 +61,7 @@ void Parser::parse_operators_and_register_package_declaration()
 
 void Parser::parse_and_build_ast(std::shared_ptr<OperatorTable> operator_table)
 {
-	report_package_declaration();
+	report_module_declaration();
 
 	while(!reader.end_of_file_reached())
 	{
@@ -91,7 +91,7 @@ void Parser::parse_and_build_ast(std::shared_ptr<OperatorTable> operator_table)
 
 		const Access access = parse_access();
 
-		parse_package_member(access, operator_table);
+		parse_module_member(access, operator_table);
 	}
 }
 
@@ -187,16 +187,16 @@ void Parser::report_token
 	analysis_reporter->report(AnalysisEntry{file_node->file, type, severity, token.get_source_position(), token.get_length(), info});
 }
 
-void Parser::append_ast(std::unique_ptr<PackageMember> node)
+void Parser::append_ast(std::unique_ptr<ModuleMember> node)
 {
 	const std::string path = node->id.to_string();
-	file_node->package_members.push_back(std::move(node));
+	file_node->module_members.push_back(std::move(node));
 	logger->info("Appended to AST: " + path);
 }
 
 std::optional<UseStatement> Parser::parse_use_statement_after_keyword()
 {
-	std::optional<neon_compiler::ast::PackageMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
+	std::optional<neon_compiler::ast::ModuleMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
 
 	if(!opt_id.has_value())
 	{
@@ -237,21 +237,21 @@ void Parser::run_use_statement(std::shared_ptr<OperatorTable>& previous, const U
 	previous = new_operator_table;
 }
 
-const std::vector<std::shared_ptr<const Operator>>* Parser::find_operators(PackageMemberID package_member_id)
+const std::vector<std::shared_ptr<const Operator>>* Parser::find_operators(ModuleMemberID module_member_id)
 {
-	if(package_member_id.get_length() == 1)
+	if(module_member_id.get_length() == 1)
 	{
-		if(imports.contains(package_member_id.get_last_part()))
+		if(imports.contains(module_member_id.get_last_part()))
 		{
-			package_member_id = imports[package_member_id.get_last_part()];
+			module_member_id = imports[module_member_id.get_last_part()];
 		}
 		else
 		{
-			package_member_id = file_node->package.append(package_member_id.get_last_part());
+			module_member_id = file_node->module.append(module_member_id.get_last_part());
 		}
 	}
 
-	const std::string id_str = package_member_id.to_string();
+	const std::string id_str = module_member_id.to_string();
 
 	if(!operator_map->contains(id_str))
 	{
@@ -262,7 +262,7 @@ const std::vector<std::shared_ptr<const Operator>>* Parser::find_operators(Packa
 	return &(*operator_map)[id_str];
 }
 
-std::optional<neon_compiler::ast::PackageMemberID> Parser::parse_identifier(AnalysisEntryType id_type, AnalysisSeverity id_severity, bool no_report)
+std::optional<neon_compiler::ast::ModuleMemberID> Parser::parse_identifier(AnalysisEntryType id_type, AnalysisSeverity id_severity, bool no_report)
 {
 	FuncReportToken func_report_token;
 
@@ -283,35 +283,35 @@ std::optional<neon_compiler::ast::PackageMemberID> Parser::parse_identifier(Anal
 	return expression_parser.parse_identifier(id_type, id_severity);
 }
 
-void Parser::register_package_declaration()
+void Parser::register_module_declaration()
 {
-	if(reader.peek().get_type() != TokenType::PACKAGE) { return; }
+	if(reader.peek().get_type() != TokenType::MODULE) { return; }
 
 	/** Consume `pkg` */
 	reader.consume();
 
-	file_node->package =
+	file_node->module =
 		parse_identifier(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, true)
-		.value_or(neon_compiler::ast::PackageMemberID{});
+		.value_or(neon_compiler::ast::ModuleMemberID{});
 
 	if(reader.peek().get_type() != TokenType::END_STATEMENT) { return; }
 
 	reader.consume();
 }
 
-void Parser::report_package_declaration()
+void Parser::report_module_declaration()
 {
-	if(reader.peek().get_type() != TokenType::PACKAGE) { return; }
+	if(reader.peek().get_type() != TokenType::MODULE) { return; }
 
 	report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 
-	std::optional<neon_compiler::ast::PackageMemberID> package_id =
-		parse_identifier(AnalysisEntryType::PACKAGE, AnalysisSeverity::INFO);
+	std::optional<neon_compiler::ast::ModuleMemberID> module_id =
+		parse_identifier(AnalysisEntryType::MODULE, AnalysisSeverity::INFO);
 
-	if(!package_id.has_value())
+	if(!module_id.has_value())
 	{
 		report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-			std::string{error_messages::INVALID_PACKAGE_DECLARATION});
+			std::string{error_messages::INVALID_MODULE_DECLARATION});
 	}
 
 	if(reader.peek().get_type() != TokenType::END_STATEMENT)
@@ -326,7 +326,7 @@ void Parser::report_package_declaration()
 
 void Parser::parse_and_register_import_statement_after_keyword()
 {
-	std::optional<neon_compiler::ast::PackageMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
+	std::optional<neon_compiler::ast::ModuleMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
 
 	if(!opt_id.has_value())
 	{
@@ -346,7 +346,7 @@ void Parser::parse_and_register_import_statement_after_keyword()
 
 	if(!opt_id.has_value()) { return; }
 
-	const neon_compiler::ast::PackageMemberID& id = opt_id.value();
+	const neon_compiler::ast::ModuleMemberID& id = opt_id.value();
 
 	imports[id.get_last_part()] = std::move(id);
 }
@@ -376,16 +376,16 @@ Access Parser::parse_access(bool no_report)
 		return access;
 	}
 
-	std::vector<PackageMemberPattern> patterns;
+	std::vector<ModuleMemberPattern> patterns;
 
-	patterns.push_back(parse_package_member_pattern(no_report));
+	patterns.push_back(parse_module_member_pattern(no_report));
 
 	while(reader.peek().get_type() == TokenType::COMMA)
 	{
 		if(no_report) { reader.consume(); } else
 		{ report_token(AnalysisEntryType::SEPARATOR, AnalysisSeverity::INFO, reader.consume()); }
 
-		patterns.push_back(parse_package_member_pattern(no_report));
+		patterns.push_back(parse_module_member_pattern(no_report));
 	}
 
 	access.patterns = std::move(patterns);
@@ -399,90 +399,90 @@ Access Parser::parse_access(bool no_report)
 		else
 		{
 			report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-				std::string{error_messages::INVALID_PACKAGE_MEMBER_PATTERN__EXPECTED_CLOSING_BRACKET});
+				std::string{error_messages::INVALID_MODULE_MEMBER_PATTERN__EXPECTED_CLOSING_BRACKET});
 		}
 	}
 
 	return access;
 }
 
-PackageMemberPattern Parser::parse_package_member_pattern(bool no_report)
+ModuleMemberPattern Parser::parse_module_member_pattern(bool no_report)
 {
-	PackageMemberPatternType type = PackageMemberPatternType::PACKAGE_MEMBER;
+	ModuleMemberPatternType type = ModuleMemberPatternType::MODULE_MEMBER;
 
 	if(reader.peek().get_type() == TokenType::SHALLOW)
 	{
 		if(no_report) { reader.consume(); } else
 		{ report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume()); }
-		type = PackageMemberPatternType::PACKAGE_WITHOUT_SUBPACKAGES;
+		type = ModuleMemberPatternType::MODULE_WITHOUT_SUBMODULES;
 	}
 	else if(reader.peek().get_type() == TokenType::DEEP)
 	{
 		if(no_report) { reader.consume(); } else
 		{ report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume()); }
-		type = PackageMemberPatternType::PACKAGE_WITH_SUBPACKAGES;
+		type = ModuleMemberPatternType::MODULE_WITH_SUBMODULES;
 	}
 
-	if(type != PackageMemberPatternType::PACKAGE_MEMBER)
+	if(type != ModuleMemberPatternType::MODULE_MEMBER)
 	{
 		if(no_report) { reader.consume(); } else
 		{
-			if(reader.peek().get_type() == TokenType::PACKAGE)
+			if(reader.peek().get_type() == TokenType::MODULE)
 			{
 				report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 			}
 			else
 			{
 				report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-					std::string{error_messages::INVALID_PACKAGE_MEMBER_PATTERN__EXPECTED_PKG});
+					std::string{error_messages::INVALID_MODULE_MEMBER_PATTERN__EXPECTED_PKG});
 			}
 		}
 	}
 
-	std::optional<ast::PackageMemberID> package_member_identifier = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO, no_report);
+	std::optional<ast::ModuleMemberID> module_member_identifier = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO, no_report);
 
-	if(reader.peek().get_type() != TokenType::IMPL) { return PackageMemberPattern{type, package_member_identifier}; }
+	if(reader.peek().get_type() != TokenType::IMPL) { return ModuleMemberPattern{type, module_member_identifier}; }
 
 	if(no_report) { reader.consume(); } else
 	{ report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume()); }
 
-	std::optional<ast::PackageMemberID> supertype = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO, no_report);
+	std::optional<ast::ModuleMemberID> supertype = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO, no_report);
 	if(supertype.has_value())
 	{
-		return PackageMemberPattern{package_member_identifier.has_value() ? PackageMemberPatternType::INHERITANCE_ONLY : type,
-			std::move(package_member_identifier), std::move(supertype)};
+		return ModuleMemberPattern{module_member_identifier.has_value() ? ModuleMemberPatternType::INHERITANCE_ONLY : type,
+			std::move(module_member_identifier), std::move(supertype)};
 	}
 	else
 	{
 		if(no_report) { reader.consume(); } else
 		{
 			report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-				std::string{error_messages::MISSING_SECOND_PACKAGE_MEMBER_PATTERN});
+				std::string{error_messages::MISSING_SECOND_MODULE_MEMBER_PATTERN});
 		}
 
-		return PackageMemberPattern{type, std::move(package_member_identifier)};
+		return ModuleMemberPattern{type, std::move(module_member_identifier)};
 	}
 }
 
-void Parser::parse_package_member(const Access& access, std::shared_ptr<OperatorTable> operator_table)
+void Parser::parse_module_member(const Access& access, std::shared_ptr<OperatorTable> operator_table)
 {
-	if(reader.peek().get_type() == TokenType::PACKAGE_MEMBER_OPERATOR_MODULE)
+	if(reader.peek().get_type() == TokenType::MODULE_MEMBER_OPERATOR_MODULE)
 	{
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 		parse_operator_module_and_register_after_keyword(access, operator_table);
 	}
-	else if(reader.peek().get_type() == TokenType::PACKAGE_MEMBER_TYPE)
+	else if(reader.peek().get_type() == TokenType::MODULE_MEMBER_TYPE)
 	{
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 		parse_and_register_type_after_keyword(access, TypeAbstractionLevel::CONCRETE, operator_table);
 	}
-	else if(reader.peek(1).get_type() == TokenType::PACKAGE_MEMBER_TYPE && reader.peek().get_type() == TokenType::SEMI_ABSTRACT)
+	else if(reader.peek(1).get_type() == TokenType::MODULE_MEMBER_TYPE && reader.peek().get_type() == TokenType::SEMI_ABSTRACT)
 	{
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 		parse_and_register_type_after_keyword(access, TypeAbstractionLevel::SEMI_ABSTRACT, operator_table);
 	}
-	else if(reader.peek(1).get_type() == TokenType::PACKAGE_MEMBER_TYPE && reader.peek().get_type() == TokenType::ABSTRACT)
+	else if(reader.peek(1).get_type() == TokenType::MODULE_MEMBER_TYPE && reader.peek().get_type() == TokenType::ABSTRACT)
 	{
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
 		report_token(AnalysisEntryType::KEYWORD, AnalysisSeverity::INFO, reader.consume());
@@ -522,7 +522,7 @@ void Parser::parse_operators()
 	}
 
 	std::string module_name = std::string{reader.consume().get_lexeme().value()};
-	std::string module_id_str = file_node->package.append(std::move(module_name)).to_string();
+	std::string module_id_str = file_node->module.append(std::move(module_name)).to_string();
 
 	// Consume `{`
 	reader.consume();
@@ -575,7 +575,7 @@ void Parser::parse_operators()
 
 void Parser::parse_operator_module_and_register_after_keyword(const Access& access, std::shared_ptr<OperatorTable> operator_table)
 {
-	PackageMemberID id = file_node->package.append(parse_declaration_name(AnalysisEntryType::DECLARATION));
+	ModuleMemberID id = file_node->module.append(parse_declaration_name(AnalysisEntryType::DECLARATION));
 
 	if(reader.peek().get_type() == TokenType::BRACKET_CURLY_OPEN)
 	{
@@ -814,7 +814,7 @@ std::vector<OperatorFunctionPatternElement> Parser::parse_operator_function_patt
 			else
 			{
 				report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-					std::string{error_messages::INVALID_PACKAGE_MEMBER_PATTERN_PART__EXPECTED_CLOSING_BRACKET});
+					std::string{error_messages::INVALID_MODULE_MEMBER_PATTERN_PART__EXPECTED_CLOSING_BRACKET});
 			}
 		}
 		else
@@ -952,7 +952,7 @@ std::vector<std::string> Parser::parse_supertype_list()
 			break;
 		}
 
-		std::optional<neon_compiler::ast::PackageMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
+		std::optional<neon_compiler::ast::ModuleMemberID> opt_id = parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
 
 		if(opt_id.has_value())
 		{
@@ -1113,12 +1113,12 @@ std::optional<ReferenceType> Parser::parse_reference_type()
 		if(reader.peek().get_type() == TokenType::COLON) { report_token(AnalysisEntryType::SEPARATOR, AnalysisSeverity::INFO, reader.consume()); }
 	}
 
-	const std::optional<neon_compiler::ast::PackageMemberID> opt_type_id =
+	const std::optional<neon_compiler::ast::ModuleMemberID> opt_type_id =
 		parse_identifier(AnalysisEntryType::REFERENCE, AnalysisSeverity::INFO);
 
 	if(opt_type_id.has_value())
 	{
-		const neon_compiler::ast::PackageMemberID& type_id = opt_type_id.value();
+		const neon_compiler::ast::ModuleMemberID& type_id = opt_type_id.value();
 
 		std::vector<GenericArgument> generic_args = parse_generic_arguments();
 
@@ -1306,7 +1306,7 @@ bool Parser::parse_and_register_constant
 	if(!opt_var_decl.has_value()) { return false; }
 	VariableDeclaration& var_decl = opt_var_decl.value();
 
-	PackageMemberID id = file_node->package.append
+	ModuleMemberID id = file_node->module.append
 	(
 		var_decl.explicit_ref_name.value_or
 		(
@@ -1351,7 +1351,7 @@ bool Parser::parse_and_register_function
 	const std::string function_name{name_token.get_lexeme().value()};
 	report_token(AnalysisEntryType::DECLARATION, AnalysisSeverity::INFO, name_token, function_name);
 
-	PackageMemberID id = file_node->package.append(function_name);
+	ModuleMemberID id = file_node->module.append(function_name);
 
 	std::vector<GenericParameter> generic_parameters = parse_generic_parameters();
 
@@ -1397,7 +1397,7 @@ bool Parser::parse_and_register_function
 
 	append_ast
 	(
-		std::make_unique<PackageFunctionDeclaration>
+		std::make_unique<ModuleFunctionDeclaration>
 		(
 			access,
 			compile_time,
