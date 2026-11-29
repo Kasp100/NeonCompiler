@@ -6,7 +6,7 @@
 
 using namespace neon_compiler;
 
-TEST_CASE("Fyunctions are parsed correctly")
+TEST_CASE("Functions are parsed correctly")
 {
 	// Arrange
 	std::vector<Token> tokens
