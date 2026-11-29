@@ -103,7 +103,7 @@ std::optional<TokenType> Token::keyword_to_token_type(std::string_view word)
 	else if (word == "in")                    return TokenType::IN_CLAUSE;
 	else if (word == "while")                 return TokenType::STMT_WHILE;
 	else if (word == "do")                    return TokenType::STMT_DO;
-	else if (word == "ret")                   return TokenType::STMT_RETURN;
+	else if (word == "return")                return TokenType::STMT_RETURN;
 	else if (word == "give")                  return TokenType::GIVE;
 	else if (word == "present")               return TokenType::CHECK_PRESENCE;
 	else if (word == "absent")                return TokenType::CHECK_ABSENCE;
