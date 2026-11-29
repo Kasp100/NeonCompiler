@@ -26,7 +26,7 @@ void ASTPrinter::visit(const nodes::FileNode& node)
 	incr_depth();
 
 	print_prefix();
-	print("pkg ");
+	print("module ");
 	print(node.module.to_string());
 	print_line();
 
@@ -710,10 +710,10 @@ void ASTPrinter::print_module_member_pattern(const nodes::ModuleMemberPattern& p
 	switch (pmp.type)
 	{
 	case nodes::ModuleMemberPatternType::MODULEWITHOUT_SUBMODULES:
-		print("shallow pkg ");
+		print("shallow module ");
 		break;
 	case nodes::ModuleMemberPatternType::MODULE_WITH_SUBMODULES:
-		print("deep pkg ");
+		print("deep module ");
 		break;
 	default:
 		break;

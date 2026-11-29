@@ -10,7 +10,7 @@
 using namespace neon_compiler::lexer;
 
 constexpr const char
-		*TEST_KEYWORDS = "pkg interface mut:",
+		*TEST_KEYWORDS = "module interface mut:",
 		*TEST_LITERAL_STRING = "\"strings\",\"test\" \"ing\"",
 		*TEST_LITERAL_CHARACTER = "'c' '\\'' '\\n'",
 		*TEST_LITERAL_NUMBER_DECIMAL = "105_788",

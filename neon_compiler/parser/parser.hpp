@@ -26,7 +26,7 @@ namespace error_messages
 
 	constexpr std::string_view INVALID_MODULE_DECLARATION =
 		"Invalid module declaration. Module declarations use valid identifiers. "
-		"`::` separates submodules, e.g., `pkg my_project::my_module::my_submodule`.";
+		"`::` separates submodules, e.g., `module my_project::my_module::my_submodule`.";
 
 	constexpr std::string_view MISSING_IDENTIFIER =
 		"Expected an identifier. Keywords and other tokens are not valid identifiers.";
@@ -64,8 +64,8 @@ namespace error_messages
 	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN__EXPECTED_CLOSING_BRACKET =
 		"Invalid module member pattern. Expected `}`.";
 
-	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN__EXPECTED_PKG =
-		"Invalid module member pattern. Expected `pkg` after `shallow` or `deep`.";
+	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN__EXPECTED_MODULE =
+		"Invalid module member pattern. Expected `module` after `shallow` or `deep`.";
 
 	constexpr std::string_view INVALID_MODULE_MEMBER_PATTERN_PART__EXPECTED_CLOSING_BRACKET =
 		"Expected `)` to end the parameter declaration.";

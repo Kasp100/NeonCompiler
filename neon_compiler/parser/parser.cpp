@@ -287,7 +287,7 @@ void Parser::register_module_declaration()
 {
 	if(reader.peek().get_type() != TokenType::MODULE) { return; }
 
-	/** Consume `pkg` */
+	/** Consume `module` */
 	reader.consume();
 
 	file_node->module =
@@ -434,7 +434,7 @@ ModuleMemberPattern Parser::parse_module_member_pattern(bool no_report)
 			else
 			{
 				report_token(AnalysisEntryType::UNKNOWN, AnalysisSeverity::ERROR, reader.consume(),
-					std::string{error_messages::INVALID_MODULE_MEMBER_PATTERN__EXPECTED_PKG});
+					std::string{error_messages::INVALID_MODULE_MEMBER_PATTERN__EXPECTED_MODULE});
 			}
 		}
 	}
