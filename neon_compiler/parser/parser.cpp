@@ -21,7 +21,7 @@ Parser::Parser
 	operator_map{init_operator_map}
 {}
 
-void Parser::parse_operators_and_register_moduleeclaration()
+void Parser::parse_operators_and_register_module_declaration()
 {
 	register_module_declaration();
 
