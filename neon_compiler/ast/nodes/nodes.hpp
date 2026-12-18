@@ -36,11 +36,11 @@ struct Statement : ASTNode {};
 /** Use statement to enable an operator module or extension module. */
 struct UseStatement : Statement
 {
-	neon_compiler::ast::ModulemberID operator_module_id;
+	neon_compiler::ast::ModuleMemberID operator_module_id;
 
 	explicit UseStatement
 	(
-		neon_compiler::ast::ModuleberID init_operator_module_id
+		neon_compiler::ast::ModuleMemberID init_operator_module_id
 	) :
 		operator_module_id{std::move(init_operator_module_id)}
 	{}
