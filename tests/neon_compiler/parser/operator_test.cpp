@@ -12,51 +12,51 @@ using namespace neon_compiler::ast::nodes;
 TEST_CASE("Operators compare specificity correctly")
 {
 	// Arrange
-	std::shared_ptr<OperatorDeclaration> op_decl_0 = std::make_shared<OperatorDeclaration>
-	(
+	OperatorDeclaration op_decl_0
+	{
 		std::vector<OperatorSyntaxPatternElement>
 		{
-			OperatorSyntaxParameter{"a"},
+			OperatorSyntaxParameter{},
 			TokenPattern{TokenType::CUSTOM_TOKEN, "+"},
-			OperatorSyntaxParameter{"b"}
+			OperatorSyntaxParameter{}
 		},
 		0,
 		OperatorAssociativity::LEFT,
 		BuiltinOperatorKind::NOT_BUILT_IN
-	);
+	};
 
-	std::shared_ptr<const Operator> op_0 = std::make_shared<const Operator>(op_decl_0);
+	std::shared_ptr<const Operator> op_0 = std::make_shared<const Operator>(std::move(op_decl_0));
 
-	std::shared_ptr<OperatorDeclaration> op_decl_1 = std::make_shared<OperatorDeclaration>
-	(
+	OperatorDeclaration op_decl_1
+	{
 		std::vector<OperatorSyntaxPatternElement>
 		{
-			OperatorSyntaxParameter{"a"},
+			OperatorSyntaxParameter{},
 			TokenPattern{TokenType::CUSTOM_TOKEN, "-"},
-			OperatorSyntaxParameter{"b"}
+			OperatorSyntaxParameter{}
 		},
 		0,
 		OperatorAssociativity::LEFT,
 		BuiltinOperatorKind::NOT_BUILT_IN
-	);
+	};
 
-	std::shared_ptr<const Operator> op_1 = std::make_shared<const Operator>(op_decl_1);
+	std::shared_ptr<const Operator> op_1 = std::make_shared<const Operator>(std::move(op_decl_1));
 
-	std::shared_ptr<OperatorDeclaration> op_decl_2 = std::make_shared<OperatorDeclaration>
-	(
+	OperatorDeclaration op_decl_2
+	{
 		std::vector<OperatorSyntaxPatternElement>
 		{
-			OperatorSyntaxParameter{"a"},
+			OperatorSyntaxParameter{},
 			TokenPattern{TokenType::CUSTOM_TOKEN, "["},
-			OperatorSyntaxParameter{"b"},
+			OperatorSyntaxParameter{},
 			TokenPattern{TokenType::CUSTOM_TOKEN, "]"}
 		},
 		0,
 		OperatorAssociativity::LEFT,
 		BuiltinOperatorKind::NOT_BUILT_IN
-	);
+	};
 
-	std::shared_ptr<const Operator> op_2 = std::make_shared<const Operator>(op_decl_2);
+	std::shared_ptr<const Operator> op_2 = std::make_shared<const Operator>(std::move(op_decl_2));
 
 	// Act & Assert
 	CHECK(!(*op_0 < *op_1));
