@@ -11,26 +11,26 @@ namespace neon_compiler::semantic_analyser
 
 using DeclarationKey = std::variant
 <
-	Name,
-	NameWithParamTypes,
-	OperatorIDWithParamTypes
+    Name,
+    NameWithParamTypes,
+    OperatorIDWithParamTypes
 >;
 
 struct Name
 {
-	std::string_view value;
+    std::string_view value;
 };
 
 struct NameWithParamTypes
 {
-	std::string_view name;
-	std::vector<neon_compiler::semantic_analyser::TypeID> param_types;
+    std::string_view name;
+    std::vector<neon_compiler::semantic_analyser::TypeID> param_types;
 };
 
 struct OperatorIDWithParamTypes
 {
-	std::string_view operator_id;
-	std::vector<neon_compiler::semantic_analyser::TypeID> param_types;
+    std::string_view operator_id;
+    std::vector<neon_compiler::semantic_analyser::TypeID> param_types;
 };
 
 }

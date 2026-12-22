@@ -8,8 +8,8 @@ namespace reading
 
 struct CharWSourcePosition
 {
-	char c;
-	SourcePosition sp;
+    char c;
+    SourcePosition sp;
 };
 
 }

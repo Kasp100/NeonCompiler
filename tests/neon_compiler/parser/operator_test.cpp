@@ -11,74 +11,74 @@ using namespace neon_compiler::ast::nodes;
 
 TEST_CASE("Operators compare specificity correctly")
 {
-	// Arrange
-	OperatorDeclaration op_decl_0
-	{
-		std::vector<OperatorSyntaxPatternElement>
-		{
-			OperatorSyntaxParameter{},
-			TokenPattern{TokenType::CUSTOM_TOKEN, "+"},
-			OperatorSyntaxParameter{}
-		},
-		0,
-		OperatorAssociativity::LEFT,
-		BuiltinOperatorKind::NOT_BUILT_IN
-	};
+    // Arrange
+    OperatorDeclaration op_decl_0
+    {
+        std::vector<OperatorSyntaxPatternElement>
+        {
+            OperatorSyntaxParameter{},
+            TokenPattern{TokenType::CUSTOM_TOKEN, "+"},
+            OperatorSyntaxParameter{}
+        },
+        0,
+        OperatorAssociativity::LEFT,
+        BuiltinOperatorKind::NOT_BUILT_IN
+    };
 
-	std::shared_ptr<const Operator> op_0 = std::make_shared<const Operator>(std::move(op_decl_0));
+    std::shared_ptr<const Operator> op_0 = std::make_shared<const Operator>(std::move(op_decl_0));
 
-	OperatorDeclaration op_decl_1
-	{
-		std::vector<OperatorSyntaxPatternElement>
-		{
-			OperatorSyntaxParameter{},
-			TokenPattern{TokenType::CUSTOM_TOKEN, "-"},
-			OperatorSyntaxParameter{}
-		},
-		0,
-		OperatorAssociativity::LEFT,
-		BuiltinOperatorKind::NOT_BUILT_IN
-	};
+    OperatorDeclaration op_decl_1
+    {
+        std::vector<OperatorSyntaxPatternElement>
+        {
+            OperatorSyntaxParameter{},
+            TokenPattern{TokenType::CUSTOM_TOKEN, "-"},
+            OperatorSyntaxParameter{}
+        },
+        0,
+        OperatorAssociativity::LEFT,
+        BuiltinOperatorKind::NOT_BUILT_IN
+    };
 
-	std::shared_ptr<const Operator> op_1 = std::make_shared<const Operator>(std::move(op_decl_1));
+    std::shared_ptr<const Operator> op_1 = std::make_shared<const Operator>(std::move(op_decl_1));
 
-	OperatorDeclaration op_decl_2
-	{
-		std::vector<OperatorSyntaxPatternElement>
-		{
-			OperatorSyntaxParameter{},
-			TokenPattern{TokenType::CUSTOM_TOKEN, "["},
-			OperatorSyntaxParameter{},
-			TokenPattern{TokenType::CUSTOM_TOKEN, "]"}
-		},
-		0,
-		OperatorAssociativity::LEFT,
-		BuiltinOperatorKind::NOT_BUILT_IN
-	};
+    OperatorDeclaration op_decl_2
+    {
+        std::vector<OperatorSyntaxPatternElement>
+        {
+            OperatorSyntaxParameter{},
+            TokenPattern{TokenType::CUSTOM_TOKEN, "["},
+            OperatorSyntaxParameter{},
+            TokenPattern{TokenType::CUSTOM_TOKEN, "]"}
+        },
+        0,
+        OperatorAssociativity::LEFT,
+        BuiltinOperatorKind::NOT_BUILT_IN
+    };
 
-	std::shared_ptr<const Operator> op_2 = std::make_shared<const Operator>(std::move(op_decl_2));
+    std::shared_ptr<const Operator> op_2 = std::make_shared<const Operator>(std::move(op_decl_2));
 
-	// Act & Assert
-	CHECK(!(*op_0 < *op_1));
-	CHECK(!(*op_1 < *op_0));
-	CHECK(*op_0 < *op_2);
-	CHECK(*op_1 < *op_2);
+    // Act & Assert
+    CHECK(!(*op_0 < *op_1));
+    CHECK(!(*op_1 < *op_0));
+    CHECK(*op_0 < *op_2);
+    CHECK(*op_1 < *op_2);
 
-	std::vector<std::shared_ptr<const Operator>> list;
+    std::vector<std::shared_ptr<const Operator>> list;
 
-	list.push_back(op_0);
-	list.push_back(op_1);
-	list.push_back(op_2);
+    list.push_back(op_0);
+    list.push_back(op_1);
+    list.push_back(op_2);
 
-	std::sort
-	(
-		list.begin(),
-		list.end(),
-		[](const std::shared_ptr<const Operator>& a, const std::shared_ptr<const Operator>& b)
-		{
-			return *b < *a;
-		}
-	);
+    std::sort
+    (
+        list.begin(),
+        list.end(),
+        [](const std::shared_ptr<const Operator>& a, const std::shared_ptr<const Operator>& b)
+        {
+            return *b < *a;
+        }
+    );
 
-	CHECK(list[0] == op_2);
+    CHECK(list[0] == op_2);
 }
