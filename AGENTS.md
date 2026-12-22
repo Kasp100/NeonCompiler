@@ -1,63 +1,48 @@
-# Brief for coding agents
+# Agent coding guidelines
 
 
-## What is this repository?
+## Repository context
 
-This is the repository for the compiler and language server for a custom language.
+NeonCompiler is an early C++20 compiler frontend for Neoncode. The repository currently includes source reading, lexing, parsing, AST support, and initial analysis components. The command-line `analyse` task runs the frontend and prints an AST; `build` is a placeholder. LLVM code generation and language-server functionality are not implemented.
 
-Technologies:
-- C++20 programming language
-- `g++` compiler
-- `make` for building and testing
-- `doctest` testing framework (`libs/doctest/doctest.hpp`)
+Use the [README](README.md) for the repository map, [CONTRIBUTING.md](CONTRIBUTING.md) for developer workflow, and the documents under `docs/` for architecture and design context. The Neoncode language specification is linked from the README and is the reference for intended language semantics.
 
 
-## Folder structure
+## Technologies and layout
 
-- Folder structure follows the module hierarchy.
-- Each module has an `_module.txt` manifest listing its source files.
-- Each module has its own C++ namespace.
-
-
-### Tests folder (`/tests`)
-
-- Each test file tests one component of the application.
-- The file path of each test file within `/tests` copies the file path of the component within `/`.
-- Update the appropriate manifest when adding a `.cpp` file.
+- C++20, built with `g++` and `make`.
+- Tests use the bundled doctest header at `libs/doctest/doctest.hpp`.
+- Source folders follow the module hierarchy. Each module has an `_module.txt` manifest listing its `.cpp` files without the suffix.
+- Each component uses its own C++ namespace.
+- The `tests/` tree mirrors component paths. Test module manifests list their test and component source files.
+- Update the relevant `_module.txt` whenever adding a `.cpp` file.
 
 
-## Build, Test, and Development Commands
+## Build and test commands
 
-- `make` builds the default executable as `build` with `g++` and C++20 warnings and sanitisers enabled.
-- `make tests/neon_compiler/<component>` builds and runs a test executable using that directory's module manifest. Use the corresponding test directory for parser or token-reader tests.
-- `make clean` removes the active build target (`build` by default).
+`make` builds the default executable as `build`, with strict warnings and address/undefined behavior sanitisers.
 
-Run commands from the repository root. Test targets run immediately and remove `test_runner` afterward.
+A test target builds and runs `test_runner`, then removes it.
 
 
-## Coding Style & Naming Conventions
+## Test-driven development
 
-Follow the already established conventions:
+For new behavior, write a focused test first and make the expected observable behavior clear. Keep the test change available for review before implementing the behavior. Then implement the smallest change that satisfies it and run the affected test target. Run related targets when a change crosses component boundaries. Do not claim behavior is implemented solely because a type or interface exists.
 
-- Indentation: 4 spaces
-- Lines lose or gain at most one indent.
-- Do not omit curly braces.
-- Do not end a line with opening brackets, but keep both brackets on the same column and increment the indentation between the brackets.
-- Keep declarations in the matching component directory.
-- Follow current names: lowercase snake_case for files and functions, PascalCase for types, and uppercase names for constants and preprocessor guards.
-- Prefer `.hpp` headers, include guards, and namespace-qualified component organisation. Keep compiler warnings clean; the Makefile enables strict conversion and shadow warnings.
+Use doctest, descriptive test names, and the existing arrange/act/assert style. Put tests in the matching `tests/<module>` folder and update that folder's manifest for new test sources.
 
 
-## Testing Guidelines
+## Coding style
 
-- Work **test-driven** for new behaviour: write tests first, wait for review, then implement the new behaviour.
-- Add focused test cases to the relevant `tests/<module>` folder and list any new test source in that directory's `_module.txt`.
-- Use the bundled `doctest` framework.
-- Test names should describe observable behavior (for example, `"Keywords are parsed correctly"`).
-- Follow the AAA testing convention with "Arrange", "Act", and "Assert" comments.
-- Run the affected module test target after changes; no separate coverage threshold is configured.
+- Use four spaces for indentation and follow the surrounding file's layout.
+- Do not omit curly braces, including for single-statement branches.
+- Keep line indentation changes to one level at a time.
+- Do not put an opening bracket at the end of a line; align paired brackets and indent their contents consistently with surrounding code.
+- Use lowercase snake_case for files and functions, PascalCase for types, and uppercase names for constants and preprocessor guards.
+- Prefer `.hpp` headers, include guards, and namespace-qualified component organization.
+- Keep declarations in the matching component directory and compiler warnings clean, especially conversion and shadow warnings.
 
 
-## Commit & Pull Request Guidelines
+## Commits and change notes
 
-Commits use short, imperative summaries such as `Fix module_declaration typo` and `Add equality operator to symbol IDs`. Follow that style and keep each commit focused. Pull requests should explain the change and its motivation, identify relevant tests and results, and link an issue when one exists. Include screenshots only for user-facing tooling or documentation changes where visuals help review.
+Keep changes focused. Use short imperative commit summaries, for example `Fix module_declaration typo`. Describe motivation and relevant test commands/results when reporting a change. Link an issue when one exists. Include screenshots only for user-facing tooling or documentation where visuals help review.
