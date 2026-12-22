@@ -12,52 +12,52 @@ using MutabilityMode = neon_compiler::ast::nodes::MutabilityMode;
 
 struct VariableID
 {
-	uint32_t value;
+    uint32_t value;
 
-	bool operator==(const VariableID&) const = default;
+    bool operator==(const VariableID&) const = default;
 };
 
 struct FunctionID
 {
-	uint32_t value;
+    uint32_t value;
 
-	bool operator==(const FunctionID&) const = default;
+    bool operator==(const FunctionID&) const = default;
 };
 
 struct TypeID
 {
-	uint32_t value;
+    uint32_t value;
 
-	bool operator==(const TypeID&) const = default;
+    bool operator==(const TypeID&) const = default;
 };
 
 using SymbolID = std::variant<VariableID, FunctionID, TypeID>;
 
 struct Symbol
 {
-	std::string name;
+    std::string name;
 
-	virtual ~Symbol() = default;
+    virtual ~Symbol() = default;
 };
 
 struct TypeSymbol : Symbol
 {
-	bool supports_mutable_state;
+    bool supports_mutable_state;
 };
 
 struct VariableSymbol : Symbol
 {
-	bool mutating_permission;
-	MutabilityMode mutability_mode;
-	TypeID type;
+    bool mutating_permission;
+    MutabilityMode mutability_mode;
+    TypeID type;
 };
 
 struct FunctionSymbol : Symbol
 {
-	bool return_mutating_permission;
-	MutabilityMode return_mutability_mode;
-	TypeID return_type;
-	std::vector<VariableID> parameters;
+    bool return_mutating_permission;
+    MutabilityMode return_mutability_mode;
+    TypeID return_type;
+    std::vector<VariableID> parameters;
 };
 
 }

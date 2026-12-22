@@ -15,8 +15,8 @@ namespace reading
 class ReadException : public std::runtime_error
 {
 public:
-	explicit ReadException(const std::string& msg)
-	: std::runtime_error{msg} {}
+    explicit ReadException(const std::string& msg)
+    : std::runtime_error{msg} {}
 };
 
 /** A peek/consume reader for characters (`char`) from an `std::istream`.
@@ -24,29 +24,29 @@ public:
 class CharReader
 {
 public:
-	explicit CharReader(std::unique_ptr<std::istream> input_stream);
+    explicit CharReader(std::unique_ptr<std::istream> input_stream);
 
-	char consume(uint offset = 0);
-	char peek(uint offset = 0);
-	bool end_of_file_reached();
-	SourcePosition get_source_position() const;
-	bool consume_if_matches(char match);
-	bool consume_all_if_next(const std::string& str);
+    char consume(uint offset = 0);
+    char peek(uint offset = 0);
+    bool end_of_file_reached();
+    SourcePosition get_source_position() const;
+    bool consume_if_matches(char match);
+    bool consume_all_if_next(const std::string& str);
 
 private:
-	std::unique_ptr<std::istream> reader;
-	std::deque<CharWSourcePosition> buffer;
-	bool eof_reached = false;
+    std::unique_ptr<std::istream> reader;
+    std::deque<CharWSourcePosition> buffer;
+    bool eof_reached = false;
 
-	// stream source position
-	uint32_t offset_in_file = 0;
-	uint32_t newlines_count = 0;
-	uint32_t offset_in_line = 0;
+    // stream source position
+    uint32_t offset_in_file = 0;
+    uint32_t newlines_count = 0;
+    uint32_t offset_in_line = 0;
 
-	std::optional<CharWSourcePosition> read_next();
-	int read_next_byte();
-	std::optional<char> convert(int val) const;
-	void consume_from_buffer();
+    std::optional<CharWSourcePosition> read_next();
+    int read_next_byte();
+    std::optional<char> convert(int val) const;
+    void consume_from_buffer();
 };
 
 }

@@ -9,8 +9,8 @@ namespace neon_compiler::analysis
 class AnalysisReporter
 {
 public:
-	virtual ~AnalysisReporter() = default;
-	virtual void report(const AnalysisEntry& entry) = 0;
+    virtual ~AnalysisReporter() = default;
+    virtual void report(const AnalysisEntry& entry) = 0;
 };
 
 }

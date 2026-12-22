@@ -8,16 +8,16 @@ using namespace neon_compiler;
 
 TEST_CASE("Functions are parsed correctly")
 {
-	// Arrange
-	std::vector<Token> tokens
-	{
-		Token{TokenType::MODULE, reading::SourcePosition{0,0,0}, 0},
-		Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, ""},
-		Token{TokenType::RETURN_TYPE_VOID, reading::SourcePosition{0,0,0}, 0},
-		Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, "main"}
-	};
+    // Arrange
+    std::vector<Token> tokens
+    {
+        Token{TokenType::MODULE, reading::SourcePosition{0,0,0}, 0},
+        Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, ""},
+        Token{TokenType::RETURN_TYPE_VOID, reading::SourcePosition{0,0,0}, 0},
+        Token{TokenType::IDENTIFIER, reading::SourcePosition{0,0,0}, 0, "main"}
+    };
 
-	// Act
+    // Act
 
-	// Assert
+    // Assert
 }

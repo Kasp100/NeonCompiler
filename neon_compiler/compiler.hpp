@@ -15,17 +15,17 @@ namespace neon_compiler
 class Compiler
 {
 public:
-	explicit Compiler(std::shared_ptr<logging::Logger> init_logger);
+    explicit Compiler(std::shared_ptr<logging::Logger> init_logger);
 
-	void read_file(std::unique_ptr<std::istream> stream, std::string_view file_name);
-	void build() const;
-	void generate_analysis() const;
+    void read_file(std::unique_ptr<std::istream> stream, std::string_view file_name);
+    void build() const;
+    void generate_analysis() const;
 
 private:
-	std::shared_ptr<logging::Logger> logger;
-	std::unordered_map<std::string, std::vector<neon_compiler::Token>> file_tokens;
-	std::shared_ptr<neon_compiler::ast::nodes::Root> root_node;
-	std::shared_ptr<neon_compiler::parser::OperatorMap> operator_map;
+    std::shared_ptr<logging::Logger> logger;
+    std::unordered_map<std::string, std::vector<neon_compiler::Token>> file_tokens;
+    std::shared_ptr<neon_compiler::ast::nodes::Root> root_node;
+    std::shared_ptr<neon_compiler::parser::OperatorMap> operator_map;
 };
 
 }

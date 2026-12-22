@@ -22,81 +22,81 @@ using namespace neon_compiler::parser;
 
 Compiler::Compiler
 (
-	std::shared_ptr<Logger> init_logger
+    std::shared_ptr<Logger> init_logger
 ) :
-	logger{init_logger}
+    logger{init_logger}
 {
-	root_node = std::make_shared<Root>();
-	operator_map = std::make_shared<OperatorMap>();
+    root_node = std::make_shared<Root>();
+    operator_map = std::make_shared<OperatorMap>();
 }
 
 void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view file_name)
 {
-	std::vector<lexer::TokenisationError> lexer_errors;
-	try
-	{
-		std::unique_ptr<CharReader> reader = std::make_unique<CharReader>(std::move(stream));
-		Lexer lexer(std::move(reader));
+    std::vector<lexer::TokenisationError> lexer_errors;
+    try
+    {
+        std::unique_ptr<CharReader> reader = std::make_unique<CharReader>(std::move(stream));
+        Lexer lexer(std::move(reader));
 
-		lexer.run();
+        lexer.run();
 
-		file_tokens.emplace(std::string{file_name}, lexer.take_tokens());
-		lexer_errors = lexer.take_errors();
-	}
-	catch (const ReadException& e)
-	{
-		logger->error("Reading failed: " + std::string(e.what()));
-		return;
-	}
+        file_tokens.emplace(std::string{file_name}, lexer.take_tokens());
+        lexer_errors = lexer.take_errors();
+    }
+    catch (const ReadException& e)
+    {
+        logger->error("Reading failed: " + std::string(e.what()));
+        return;
+    }
 
-	for(const TokenisationError& error : lexer_errors)
-	{
-		logger->error
-		(
-			"At line " + std::to_string(error.source_position.newlines_count + 1) +
-			", column " + std::to_string(error.source_position.offset_in_line + 1) + // TODO: Take into account '\t'
-			", in file \"" + std::string(file_name) +
-			"\": " + std::string(error.message)
-		);
-	}
+    for(const TokenisationError& error : lexer_errors)
+    {
+        logger->error
+        (
+            "At line " + std::to_string(error.source_position.newlines_count + 1) +
+            ", column " + std::to_string(error.source_position.offset_in_line + 1) + // TODO: Take into account '\t'
+            ", in file \"" + std::string(file_name) +
+            "\": " + std::string(error.message)
+        );
+    }
 }
 
 void Compiler::build() const
 {
-	logger->debug("Building...");
+    logger->debug("Building...");
 }
 
 void Compiler::generate_analysis() const
 {
-	logger->debug("Generating analysis...");
+    logger->debug("Generating analysis...");
 
-	std::vector<Parser> parsers;
+    std::vector<Parser> parsers;
 
-	for(const std::pair<const std::string, std::vector<Token>>& pair : file_tokens)
-	{
-		const std::span<const Token> tokens_view{pair.second};
+    for(const std::pair<const std::string, std::vector<Token>>& pair : file_tokens)
+    {
+        const std::span<const Token> tokens_view{pair.second};
 
-		std::shared_ptr<AnalysisReporter> reporter = std::make_shared<ConsoleAnalysisReporter>(pair.first);
+        std::shared_ptr<AnalysisReporter> reporter = std::make_shared<ConsoleAnalysisReporter>(pair.first);
 
-		std::unique_ptr<FileNode> file_node = std::make_unique<FileNode>(std::string{pair.first});
+        std::unique_ptr<FileNode> file_node = std::make_unique<FileNode>(std::string{pair.first});
 
-		parsers.emplace_back(logger, tokens_view, reporter, file_node.get(), operator_map);
+        parsers.emplace_back(logger, tokens_view, reporter, file_node.get(), operator_map);
 
-		root_node->file_nodes.push_back(std::move(file_node));
-	}
+        root_node->file_nodes.push_back(std::move(file_node));
+    }
 
-	for(Parser& parser : parsers)
-	{
-		parser.parse_operators_and_register_module_declaration();
-	}
+    for(Parser& parser : parsers)
+    {
+        parser.parse_operators_and_register_module_declaration();
+    }
 
-	std::shared_ptr<OperatorTable> operator_table = std::make_shared<OperatorTable>();
+    std::shared_ptr<OperatorTable> operator_table = std::make_shared<OperatorTable>();
 
-	for(Parser& parser : parsers)
-	{
-		parser.parse_and_build_ast(operator_table);
-	}
+    for(Parser& parser : parsers)
+    {
+        parser.parse_and_build_ast(operator_table);
+    }
 
-	ASTPrinter printer{};
-	printer.visit(*root_node);
+    ASTPrinter printer{};
+    printer.visit(*root_node);
 }
