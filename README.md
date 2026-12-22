@@ -1,30 +1,65 @@
 # NeonCompiler
 
-This repository contains NeonCompiler, the eventual compiler and language server for Neoncode.
+NeonCompiler is the compiler frontend for Neoncode, a statically typed compiled language designed around safe defaults, explicit capabilities, and controlled side effects. A language server is also a project goal, but is not implemented yet.
 
-Neoncode is a statically typed, compiled, object-oriented programming language designed around **safe defaults, explicit capabilities, and controlled side effects**.
+Neoncode's design includes static typing without type inference, object-oriented programming and generics, reference semantics, explicit mutation and effect annotations, managed concurrency, result values for errors, and C interoperability. It does not use nullable types. For the language design and semantics, see the [Neoncode language specification](https://github.com/Kasp100/Neoncode-docs).
 
-The full language specification is found .
 
-The Neoncode compiler uses **LLVM** for code generation and provides compiler-inserted **reference-counted memory management**, so memory management does not need to be handled manually by the programmer.
+## Current status
 
-Some of Neoncode's core characteristics include:
+This repository is in early development. It contains character and file readers, a lexer, token reader, parser, AST types and printer, and initial semantic analysis components. The command-line program accepts `build` and `analyse` tasks. The `analyse` task runs parsing and prints an AST; `build` is currently a stub. LLVM code generation, a complete compiler pipeline, and a language server are not implemented.
 
-* **Static typing** with no type inference
-* **Object-oriented programming** with generics
-* **Reference semantics** - values behave as references from the programmer's perspective, with `=` used for reassignment
-* **Explicit mutation control** through `mut:`, `own`, `borrow`, and `shared`
-* **Explicit effect annotations** for mutation and I/O
-* **Compiler-managed concurrency**, including mutex and atomic behaviour
-* **Result/error values** for error handling
-* A strong focus on **C interoperability**
 
-Neoncode does not use nullable types. The term *optional* is reserved for values or features that are genuinely optional rather than being used as a general nullability mechanism.
+## Build and Run
 
-For the language's design principles and complete semantics, see the [Neoncode language specification](https://github.com/Kasp100/Neoncode-docs).
+Requirements: a C++20-capable `g++`, `make`, and a POSIX-like shell environment.
 
-NeonCompiler is being developed as both the compiler and language server for Neoncode. The language server will provide IDE integration, including real-time syntax highlighting, code structure analysis, diagnostics, and other language-aware features.
+```sh
+make
+./build analyse path/to/source.neon
+./build build path/to/source.neon
+```
 
-## Status
+The executable requires a task followed by at least one source file. `analyse` currently performs frontend analysis; `build` only reaches a placeholder implementation.
 
-NeonCompiler is currently in very early development. The parser and AST are under development, and many compiler and language-server features are not yet implemented.
+
+## Testing
+
+NeonCompiler uses [doctest](https://github.com/doctest/doctest) for unit testing.
+
+Individual test suites can be built and executed using `make`:
+
+```sh
+# Lexer tests
+make tests/neon_compiler/lexer
+
+# Parser tests
+make tests/neon_compiler/parser
+
+# Token reader tests
+make tests/neon_compiler/token_reader
+```
+
+
+## Repository structure
+
+Source folders follow the compiler's module hierarchy. Each module has an `_module.txt` manifest listing its `.cpp` files; the Makefile uses these manifests to choose sources for builds and tests.
+
+|                Path                |                           Purpose                           |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `main.cpp`                         | Command-line entry point                                    |
+| `file_reading/`                    | Opening source files                                        |
+| `reading/`                         | Character input and source positions                        |
+| `logging/`                         | Logger implementation                                       |
+| `neon_compiler/`                   | Compiler orchestration and shared token types               |
+| `neon_compiler/lexer/`             | Source text to tokens                                       |
+| `neon_compiler/parser/`            | Token parsing and operator handling                         |
+| `neon_compiler/ast/`               | AST nodes, visitors, and printer                            |
+| `neon_compiler/analysis/`          | Analysis reporting interfaces and console reporter          |
+| `neon_compiler/semantic_analyser/` | Initial scope, symbol, and declaration analysis components  |
+| `tests/`                           | Component tests, mirroring source paths                     |
+| `libs/doctest/`                    | Bundled test framework header                               |
+| `docs/`                            | Architecture, compiler design, and roadmap documentation    |
+| `build`                            | Compiler executable (after building)                        |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for coding and testing workflow, and [docs/architecture.md](docs/architecture.md) for component flow.
