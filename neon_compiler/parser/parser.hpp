@@ -117,6 +117,7 @@ public:
     (
         std::shared_ptr<logging::Logger> init_logger,
         std::span<const neon_compiler::Token> init_tokens,
+        reading::SourcePosition eof_position,
         std::shared_ptr<neon_compiler::analysis::AnalysisReporter> init_analysis_reporter,
         neon_compiler::ast::nodes::FileNode* init_file_node,
         std::shared_ptr<OperatorMap> init_operator_map

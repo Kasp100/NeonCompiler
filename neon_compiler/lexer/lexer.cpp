@@ -13,17 +13,17 @@ void Lexer::run()
         tokenise_next();
     }
 
-    tokens.emplace_back
-    (
-        TokenType::END_OF_FILE,
-        reader->get_source_position(),
-        0
-    );
+    end_position = reader->get_source_position();
 }
 
 std::vector<neon_compiler::Token> Lexer::take_tokens()
 {
     return std::move(tokens);
+}
+
+reading::SourcePosition Lexer::get_end_position() const
+{
+    return end_position;
 }
 
 std::vector<TokenisationError> Lexer::take_errors()

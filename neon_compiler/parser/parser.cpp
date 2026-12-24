@@ -10,12 +10,13 @@ Parser::Parser
 (
     std::shared_ptr<logging::Logger> init_logger,
     std::span<const Token> init_tokens,
+    reading::SourcePosition eof_position,
     std::shared_ptr<AnalysisReporter> init_analysis_reporter,
     FileNode* init_file_node,
     std::shared_ptr<OperatorMap> init_operator_map
 ) :
     logger{init_logger},
-    reader{init_tokens},
+    reader{init_tokens, eof_position},
     analysis_reporter{init_analysis_reporter},
     file_node{init_file_node},
     operator_map{init_operator_map}
