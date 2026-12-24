@@ -677,16 +677,21 @@ void ASTPrinter::print_line() const
 
 void ASTPrinter::print_access(const nodes::Access& a) const
 {
-    switch (a.type)
+    if (!a.explicit_type.has_value())
+    {
+        return;
+    }
+
+    switch (*a.explicit_type)
     {
     case nodes::AccessType::PUBLIC:
         print("public");
         break;
-    case nodes::AccessType::PRIVATE:
-        print("private");
+    case nodes::AccessType::IMPLEMENTERS:
+        print("implementers");
         break;
-    case nodes::AccessType::PROTECTED:
-        print("protected");
+    case nodes::AccessType::EXTENSIONS:
+        print("extensions");
         break;
     case nodes::AccessType::EXCLUSIVE:
         print("exclusive { ");
@@ -709,7 +714,7 @@ void ASTPrinter::print_module_member_pattern(const nodes::ModuleMemberPattern& p
 {
     switch (pmp.type)
     {
-    case nodes::ModuleMemberPatternType::MODULEWITHOUT_SUBMODULES:
+    case nodes::ModuleMemberPatternType::MODULE_WITHOUT_SUBMODULES:
         print("shallow module ");
         break;
     case nodes::ModuleMemberPatternType::MODULE_WITH_SUBMODULES:

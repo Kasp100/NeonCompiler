@@ -38,7 +38,7 @@ std::string ModuleMemberID::get_last_part() const
     return parts[parts.size() - 1];
 }
 
-ModuleMemberID ModuleemberID::append(std::string part) const
+ModuleMemberID ModuleMemberID::append(std::string part) const
 {
     std::vector<std::string> new_parts{parts};
     new_parts.push_back(std::move(part));
