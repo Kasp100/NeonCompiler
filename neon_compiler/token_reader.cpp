@@ -1,5 +1,7 @@
 #include "token_reader.hpp"
 
+#include <stdexcept>
+
 using namespace neon_compiler;
 
 TokenReader::TokenReader
@@ -7,7 +9,23 @@ TokenReader::TokenReader
     std::span<const neon_compiler::Token> init_tokens
 ) :
     tokens{init_tokens}
-{}
+{
+    if(tokens.empty())
+    {
+        throw std::invalid_argument{"Token stream must not be empty"};
+    }
+
+    for(uint index = 0; index < static_cast<uint>(tokens.size()); ++index)
+    {
+        const bool is_last_token = index + 1 == static_cast<uint>(tokens.size());
+        const bool is_eof_token = tokens[index].get_type() == TokenType::END_OF_FILE;
+
+        if(is_eof_token != is_last_token)
+        {
+            throw std::invalid_argument{"Token stream must end with exactly one EOF token"};
+        }
+    }
+}
 
 const Token& TokenReader::consume(uint offset)
 {

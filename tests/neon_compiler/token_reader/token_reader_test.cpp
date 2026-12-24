@@ -2,6 +2,7 @@
 #include "../../../libs/doctest/doctest.hpp"
 
 #include <vector>
+#include <stdexcept>
 #include "../../../neon_compiler/token_reader.hpp"
 
 using namespace neon_compiler;
@@ -35,4 +36,38 @@ TEST_CASE("Token reader works")
     CHECK(tr.consume().get_type() == TokenType::END_OF_FILE);
     CHECK(tr.consume().get_type() == TokenType::END_OF_FILE);
     CHECK(tr.end_of_file_reached() == true);
+}
+
+TEST_CASE("Token reader rejects an empty token stream")
+{
+    // Arrange
+    const std::vector<Token> tokens{};
+
+    // Act & Assert
+    CHECK_THROWS_AS(TokenReader{std::span<const Token>{tokens}}, std::invalid_argument);
+}
+
+TEST_CASE("Token reader rejects a token stream without a final EOF token")
+{
+    // Arrange
+    const std::vector<Token> tokens
+    {
+        Token{TokenType::IDENTIFIER, reading::SourcePosition{0, 0, 0}, 0}
+    };
+
+    // Act & Assert
+    CHECK_THROWS_AS(TokenReader{std::span<const Token>{tokens}}, std::invalid_argument);
+}
+
+TEST_CASE("Token reader rejects tokens after an EOF token")
+{
+    // Arrange
+    const std::vector<Token> tokens
+    {
+        Token{TokenType::END_OF_FILE, reading::SourcePosition{0, 0, 0}, 0},
+        Token{TokenType::IDENTIFIER, reading::SourcePosition{0, 0, 0}, 0}
+    };
+
+    // Act & Assert
+    CHECK_THROWS_AS(TokenReader{std::span<const Token>{tokens}}, std::invalid_argument);
 }
