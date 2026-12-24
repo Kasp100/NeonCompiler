@@ -2,7 +2,6 @@
 #include "../../../libs/doctest/doctest.hpp"
 
 #include <vector>
-#include <stdexcept>
 #include "../../../neon_compiler/token_reader.hpp"
 
 using namespace neon_compiler;
@@ -58,20 +57,4 @@ TEST_CASE("Token reader uses its own EOF after a token stream without an EOF tok
     CHECK(tr.consume().get_type() == TokenType::IDENTIFIER);
     CHECK(tr.peek().get_type() == TokenType::END_OF_FILE);
     CHECK(tr.peek().get_source_position().offset_in_file == 8);
-}
-
-TEST_CASE("Token reader rejects EOF tokens in its input span")
-{
-    // Arrange
-    const std::vector<Token> tokens
-    {
-        Token{TokenType::END_OF_FILE, reading::SourcePosition{0, 0, 0}, 0}
-    };
-
-    // Act & Assert
-    CHECK_THROWS_AS
-    (
-        TokenReader(std::span<const Token>{tokens}, reading::SourcePosition{0, 0, 0}),
-        std::invalid_argument
-    );
 }

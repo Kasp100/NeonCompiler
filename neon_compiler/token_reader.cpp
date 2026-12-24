@@ -1,7 +1,5 @@
 #include "token_reader.hpp"
 
-#include <stdexcept>
-
 using namespace neon_compiler;
 
 TokenReader::TokenReader
@@ -11,15 +9,7 @@ TokenReader::TokenReader
 ) :
     tokens{init_tokens},
     eof_token{TokenType::END_OF_FILE, eof_position, 0}
-{
-    for(uint index = 0; index < static_cast<uint>(tokens.size()); ++index)
-    {
-        if(tokens[index].get_type() == TokenType::END_OF_FILE)
-        {
-            throw std::invalid_argument{"TokenReader input must not contain EOF tokens"};
-        }
-    }
-}
+{}
 
 const Token& TokenReader::consume(uint offset)
 {
