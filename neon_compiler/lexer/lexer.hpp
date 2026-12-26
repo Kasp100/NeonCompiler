@@ -52,10 +52,12 @@ public:
     explicit Lexer(std::unique_ptr<reading::CharReader> init_reader);
     void run();
     std::vector<Token> take_tokens();
+    reading::SourcePosition get_end_position() const;
     std::vector<TokenisationError> take_errors();
 private:
     std::unique_ptr<reading::CharReader> reader;
     std::vector<neon_compiler::Token> tokens;
+    reading::SourcePosition end_position{};
     std::vector<neon_compiler::lexer::TokenisationError> errors;
     void tokenise_next();
     void skip_whitespace();

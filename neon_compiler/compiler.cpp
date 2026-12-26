@@ -40,7 +40,9 @@ void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view 
 
         lexer.run();
 
-        file_tokens.emplace(std::string{file_name}, lexer.take_tokens());
+        const std::string file_name_string{file_name};
+        file_tokens.emplace(file_name_string, lexer.take_tokens());
+        file_end_positions.emplace(file_name_string, lexer.get_end_position());
         lexer_errors = lexer.take_errors();
     }
     catch (const ReadException& e)
@@ -80,7 +82,15 @@ void Compiler::generate_analysis() const
 
         std::unique_ptr<FileNode> file_node = std::make_unique<FileNode>(std::string{pair.first});
 
-        parsers.emplace_back(logger, tokens_view, reporter, file_node.get(), operator_map);
+        parsers.emplace_back
+        (
+            logger,
+            tokens_view,
+            file_end_positions.at(pair.first),
+            reporter,
+            file_node.get(),
+            operator_map
+        );
 
         root_node->file_nodes.push_back(std::move(file_node));
     }

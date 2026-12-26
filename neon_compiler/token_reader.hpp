@@ -10,7 +10,11 @@ namespace neon_compiler
     class TokenReader
     {
     public:
-        explicit TokenReader(std::span<const neon_compiler::Token> init_tokens);
+        TokenReader
+        (
+            std::span<const neon_compiler::Token> init_tokens,
+            reading::SourcePosition eof_position
+        );
 
         const neon_compiler::Token& consume(uint offset = 0);
         const neon_compiler::Token& peek(uint offset = 0) const;
@@ -19,6 +23,7 @@ namespace neon_compiler
 
     private:
         std::span<const neon_compiler::Token> tokens;
+        neon_compiler::Token eof_token;
         uint reading_index{0};
     };
 
