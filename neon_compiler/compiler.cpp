@@ -32,7 +32,6 @@ Compiler::Compiler
 
 void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view file_name)
 {
-    std::vector<lexer::TokenisationError> lexer_errors;
     try
     {
         std::unique_ptr<CharReader> reader = std::make_unique<CharReader>(std::move(stream));
@@ -43,7 +42,7 @@ void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view 
         const std::string file_name_string{file_name};
         file_tokens.emplace(file_name_string, lexer.take_tokens());
         file_end_positions.emplace(file_name_string, lexer.get_end_position());
-        lexer_errors = lexer.take_errors();
+        file_lexer_errors.emplace(file_name_string, lexer.take_errors());
     }
     catch (const ReadException& e)
     {
@@ -51,26 +50,39 @@ void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view 
         return;
     }
 
-    for(const TokenisationError& error : lexer_errors)
-    {
-        logger->error
-        (
-            "At line " + std::to_string(error.source_position.newlines_count + 1) +
-            ", column " + std::to_string(error.source_position.offset_in_line + 1) + // TODO: Take into account '\t'
-            ", in file \"" + std::string(file_name) +
-            "\": " + std::string(error.message)
-        );
-    }
 }
 
 void Compiler::build() const
 {
     logger->debug("Building...");
+
+    for(const std::pair<const std::string, std::vector<TokenisationError>>& file_errors : file_lexer_errors)
+    {
+        for(const TokenisationError& error : file_errors.second)
+        {
+            logger->error
+            (
+                "At line " + std::to_string(error.source_position.newlines_count + 1) +
+                ", column " + std::to_string(error.source_position.offset_in_line + 1) +
+                ", in file \"" + file_errors.first +
+                "\": " + std::string(error.message)
+            );
+        }
+    }
 }
 
-void Compiler::generate_analysis() const
+AnalysisResult Compiler::generate_analysis() const
 {
     logger->debug("Generating analysis...");
+
+    std::shared_ptr<AnalysisResult> result = std::make_shared<AnalysisResult>();
+    for(const std::pair<const std::string, std::vector<TokenisationError>>& file_errors : file_lexer_errors)
+    {
+        for(const TokenisationError& error : file_errors.second)
+        {
+            result->report_lexer_error(file_errors.first, error);
+        }
+    }
 
     std::vector<Parser> parsers;
 
@@ -78,7 +90,7 @@ void Compiler::generate_analysis() const
     {
         const std::span<const Token> tokens_view{pair.second};
 
-        std::shared_ptr<AnalysisReporter> reporter = std::make_shared<ConsoleAnalysisReporter>(pair.first);
+        std::shared_ptr<AnalysisReporter> reporter = result;
 
         std::unique_ptr<FileNode> file_node = std::make_unique<FileNode>(std::string{pair.first});
 
@@ -109,4 +121,18 @@ void Compiler::generate_analysis() const
 
     ASTPrinter printer{};
     printer.visit(*root_node);
+
+    for(const std::pair<const std::string, std::vector<Token>>& file_tokens_entry : file_tokens)
+    {
+        ConsoleAnalysisReporter reporter{file_tokens_entry.first};
+        for(const AnalysisEntry& entry : result->entries())
+        {
+            if(entry.file == file_tokens_entry.first)
+            {
+                reporter.report(entry);
+            }
+        }
+    }
+
+    return *result;
 }
