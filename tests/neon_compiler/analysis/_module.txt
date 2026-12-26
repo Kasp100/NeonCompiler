@@ -1,0 +1,14 @@
+analysis_result_test
+../../../logging/logger
+../../../reading/char_reader
+../../../neon_compiler/compiler
+../../../neon_compiler/token
+../../../neon_compiler/token_reader
+../../../neon_compiler/lexer/lexer
+../../../neon_compiler/parser/expression_parser
+../../../neon_compiler/parser/parser
+../../../neon_compiler/parser/operator
+../../../neon_compiler/parser/operator_table
+../../../neon_compiler/analysis/impl/console_analysis_reporter
+../../../neon_compiler/ast/module_member_id
+../../../neon_compiler/ast/impl/ast_printer

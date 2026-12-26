@@ -1,7 +1,7 @@
 #ifndef ANALYSIS_ENTRY_HPP
 #define ANALYSIS_ENTRY_HPP
 
-#include <string_view>
+#include <string>
 #include "../token.hpp"
 
 namespace neon_compiler::analysis
@@ -30,7 +30,7 @@ enum class AnalysisSeverity
 
 struct AnalysisEntry
 {
-    const std::string_view file;
+    const std::string file;
     const AnalysisEntryType type;
     const AnalysisSeverity severity;
     const reading::SourcePosition source_position;

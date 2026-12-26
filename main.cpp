@@ -1,8 +1,6 @@
 #include <memory>
-#include <vector>
 #include <string_view>
 #include <functional>
-
 #include "logging/logger.hpp"
 #include "file_reading/file_reader.hpp"
 #include "neon_compiler/compiler.hpp"
@@ -24,15 +22,18 @@ int main(int argc, char** argv)
 
     const std::string_view task{argv[1]};
 
-    std::function<void(void)> task_runnable;
+    std::function<int(void)> task_runnable;
     if(task == TASK_BUILD)
     {
-        task_runnable = std::bind(&neon_compiler::Compiler::build, &compiler);
+        task_runnable = [&compiler]() { compiler.build(); return 0; };
         logger->info("Building...");
     }
     else if(task == TASK_ANALYSE)
     {
-        task_runnable = std::bind(&neon_compiler::Compiler::generate_analysis, &compiler);
+        task_runnable = [&compiler]()
+        {
+            return compiler.generate_analysis().has_errors() ? 1 : 0;
+        };
         logger->info("Analysing...");
     }
     else
@@ -55,7 +56,5 @@ int main(int argc, char** argv)
         compiler.read_file(file_reader->move_stream(), std::string_view{file_name});
     }
 
-    task_runnable();
-
-    return 0;
+    return task_runnable();
 }
