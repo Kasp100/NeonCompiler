@@ -34,6 +34,7 @@ int main(int argc, char** argv)
     }
     else if(task == TASK_ANALYSE)
     {
+        // Analysis reports source diagnostics; they do not make this task fail.
         task_runnable = [&compiler]()
         {
             compiler.generate_analysis();
