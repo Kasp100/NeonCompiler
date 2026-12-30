@@ -1,2 +1,11 @@
 operator_test
+parser_test
+../../../logging/logger
+../../../neon_compiler/token
+../../../neon_compiler/token_reader
+../../../neon_compiler/parser/expression_parser
+../../../neon_compiler/parser/parser
 ../../../neon_compiler/parser/operator
+../../../neon_compiler/parser/operator_table
+../../../neon_compiler/ast/module_member_id
+../../../neon_compiler/ast/impl/ast_printer
