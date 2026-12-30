@@ -139,6 +139,7 @@ TEST_CASE("Malformed function input reports an error and parsing continues")
         if(entry.severity == AnalysisSeverity::ERROR && entry.info == std::string{error_messages::INVALID_FUNCTION_EFFECT})
         {
             found_invalid_effect = true;
+            break;
         }
     }
     CHECK(found_invalid_effect);
