@@ -28,6 +28,11 @@ neon_compiler/ast \
 neon_compiler/ast/impl \
 neon_compiler/semantic_analyser
 
+TEST_MODULE_DIRS := \
+tests/neon_compiler/lexer \
+tests/neon_compiler/parser \
+tests/neon_compiler/token_reader
+
 IS_TEST := $(if $(filter-out test,$(MAKECMDGOALS)),true,false)
 
 # Change if tests are being run
@@ -56,7 +61,7 @@ all: $(TARGET)
 .PHONY: test
 test:
 	@status=0; \
-	for suite in tests/neon_compiler/lexer tests/neon_compiler/parser tests/neon_compiler/token_reader; do \
+	for suite in $(TEST_MODULE_DIRS); do \
 		$(MAKE) $$suite || status=1; \
 	done; \
 	exit $$status
