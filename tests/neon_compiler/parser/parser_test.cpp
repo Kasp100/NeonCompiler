@@ -1,8 +1,10 @@
 #include "../../../libs/doctest/doctest.hpp"
 
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 #include "../../../logging/logger.hpp"
 #include "../../../neon_compiler/analysis/analysis_result.hpp"
@@ -25,6 +27,27 @@ struct ParsedFile
     AnalysisResult analysis;
 };
 
+Token make_token(TokenType type, std::optional<std::string> lexeme = std::nullopt)
+{
+    return Token{type, reading::SourcePosition{0, 0, 0}, 1, std::move(lexeme)};
+}
+
+void parse_tokens
+(
+    const std::vector<Token>& tokens,
+    reading::SourcePosition eof_position,
+    ParsedFile& parsed_file
+)
+{
+    std::shared_ptr<logging::Logger> logger = std::make_shared<logging::Logger>();
+    std::shared_ptr<OperatorMap> operator_map = std::make_shared<OperatorMap>();
+    std::shared_ptr<AnalysisResult> analysis_reporter{&parsed_file.analysis, [](AnalysisResult*) {}};
+    Parser parser{logger, tokens, eof_position, analysis_reporter,
+        &parsed_file.file, operator_map};
+    parser.parse_operators_and_register_module_declaration();
+    parser.parse_and_build_ast(std::make_shared<OperatorTable>());
+}
+
 void parse_source(const std::string& source, ParsedFile& parsed_file)
 {
     std::unique_ptr<reading::CharReader> character_reader =
@@ -32,14 +55,43 @@ void parse_source(const std::string& source, ParsedFile& parsed_file)
     lexer::Lexer lexer{std::move(character_reader)};
     lexer.run();
     std::vector<Token> tokens = lexer.take_tokens();
+    parse_tokens(tokens, lexer.get_end_position(), parsed_file);
+}
 
-    std::shared_ptr<logging::Logger> logger = std::make_shared<logging::Logger>();
-    std::shared_ptr<OperatorMap> operator_map = std::make_shared<OperatorMap>();
-    std::shared_ptr<AnalysisResult> analysis_reporter{&parsed_file.analysis, [](AnalysisResult*) {}};
-    Parser parser{logger, tokens, lexer.get_end_position(), analysis_reporter,
-        &parsed_file.file, operator_map};
-    parser.parse_operators_and_register_module_declaration();
-    parser.parse_and_build_ast(std::make_shared<OperatorTable>());
+TEST_CASE("Parser recovers from malformed function input using tokens directly")
+{
+    // Arrange
+    ParsedFile parsed_file;
+    const std::vector<Token> tokens
+    {
+        make_token(TokenType::MODULE),
+        make_token(TokenType::IDENTIFIER, "example"),
+        make_token(TokenType::END_STATEMENT),
+        make_token(TokenType::RETURN_TYPE_VOID),
+        make_token(TokenType::IDENTIFIER, "broken"),
+        make_token(TokenType::BRACKET_ROUND_OPEN),
+        make_token(TokenType::BRACKET_ROUND_CLOSE),
+        make_token(TokenType::IDENTIFIER, "nonsense"),
+        make_token(TokenType::BRACKET_CURLY_OPEN),
+        make_token(TokenType::BRACKET_CURLY_CLOSE),
+        make_token(TokenType::RETURN_TYPE_VOID),
+        make_token(TokenType::IDENTIFIER, "later"),
+        make_token(TokenType::BRACKET_ROUND_OPEN),
+        make_token(TokenType::BRACKET_ROUND_CLOSE),
+        make_token(TokenType::BRACKET_CURLY_OPEN),
+        make_token(TokenType::BRACKET_CURLY_CLOSE)
+    };
+
+    // Act
+    parse_tokens(tokens, reading::SourcePosition{0, 0, 0}, parsed_file);
+
+    // Assert
+    REQUIRE(parsed_file.analysis.has_errors());
+    REQUIRE(parsed_file.file.module_members.size() == 2);
+    const ModuleFunctionDeclaration* later =
+        dynamic_cast<const ModuleFunctionDeclaration*>(parsed_file.file.module_members[1].get());
+    REQUIRE(later != nullptr);
+    CHECK(later->id.to_string() == "example::later");
 }
 
 }
