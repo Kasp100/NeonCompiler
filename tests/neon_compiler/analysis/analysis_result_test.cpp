@@ -4,6 +4,7 @@
 #include <memory>
 #include <sstream>
 #include <algorithm>
+#include <streambuf>
 #include "../../../neon_compiler/analysis/analysis_result.hpp"
 #include "../../../neon_compiler/compiler.hpp"
 #include "../../../neon_compiler/lexer/lexer.hpp"
@@ -48,6 +49,36 @@ TEST_CASE("Compiler returns lexical diagnostics in its analysis result")
     CHECK(result.entries()[0].severity == AnalysisSeverity::ERROR);
     CHECK(result.entries()[0].source_position.offset_in_file == 0);
     CHECK(result.entries()[0].info.value() == neon_compiler::lexer::error_messages::CHARACTER_LITERAL_TOO_LONG);
+}
+
+TEST_CASE("Compiler retains lexical diagnostics without treating analysis as a read failure")
+{
+    std::shared_ptr<logging::Logger> logger = std::make_shared<logging::Logger>();
+    neon_compiler::Compiler compiler{logger};
+
+    CHECK(compiler.read_file(std::make_unique<std::istringstream>("'ab'"), "lexical.neon"));
+    CHECK_FALSE(compiler.has_read_errors());
+}
+
+TEST_CASE("Compiler reports stream read failures through its input status")
+{
+    class FailingStreamBuffer : public std::streambuf
+    {
+    protected:
+        int_type underflow() override
+        {
+            throw std::runtime_error("read failed");
+        }
+    };
+
+    auto stream = std::make_unique<std::istream>(new FailingStreamBuffer{});
+    stream->exceptions(std::ios::badbit);
+
+    std::shared_ptr<logging::Logger> logger = std::make_shared<logging::Logger>();
+    neon_compiler::Compiler compiler{logger};
+
+    CHECK_FALSE(compiler.read_file(std::move(stream), "unreadable.neon"));
+    CHECK(compiler.has_read_errors());
 }
 
 TEST_CASE("Compiler returns parser diagnostics in its analysis result")

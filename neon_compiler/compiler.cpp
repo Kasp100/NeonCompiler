@@ -30,7 +30,7 @@ Compiler::Compiler
     operator_map = std::make_shared<OperatorMap>();
 }
 
-void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view file_name)
+bool Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view file_name)
 {
     try
     {
@@ -43,13 +43,20 @@ void Compiler::read_file(std::unique_ptr<std::istream> stream, std::string_view 
         file_tokens.emplace(file_name_string, lexer.take_tokens());
         file_end_positions.emplace(file_name_string, lexer.get_end_position());
         file_lexer_errors.emplace(file_name_string, lexer.take_errors());
+        return true;
     }
     catch (const ReadException& e)
     {
         logger->error("Reading failed: " + std::string(e.what()));
-        return;
+        read_errors = true;
+        return false;
     }
 
+}
+
+bool Compiler::has_read_errors() const
+{
+    return read_errors;
 }
 
 void Compiler::build() const
