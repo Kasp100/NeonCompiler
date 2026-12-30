@@ -28,11 +28,11 @@ neon_compiler/ast \
 neon_compiler/ast/impl \
 neon_compiler/semantic_analyser
 
-IS_TEST := $(if $(MAKECMDGOALS),true,false)
+IS_TEST := $(if $(filter-out test,$(MAKECMDGOALS)),true,false)
 
 # Change if tests are being run
 ifeq ($(IS_TEST),true)
-MODULE_DIRS := $(MAKECMDGOALS)
+MODULE_DIRS := $(filter-out test,$(MAKECMDGOALS))
 else
 MODULE_DIRS := $(DEFAULT_MODULE_DIRS)
 endif
@@ -53,6 +53,14 @@ endif
 # Default target
 all: $(TARGET)
 
+.PHONY: test
+test:
+	@status=0; \
+	for suite in tests/neon_compiler/lexer tests/neon_compiler/parser tests/neon_compiler/token_reader; do \
+		$(MAKE) $$suite || status=1; \
+	done; \
+	exit $$status
+
 $(MODULE_DIRS): $(TARGET)
 
 # Rule to create the executable directly from source files
@@ -61,8 +69,9 @@ $(TARGET): $(SOURCES_CPP)
 	@if [ "$(IS_TEST)" = "true" ]; then \
 		echo "Building and running test: $@"; \
 		echo "Using modules: $(MODULE_DIRS)"; \
-		./$(TARGET); \
+		./$(TARGET); status=$$?; \
 		rm -f $(TARGET); \
+		exit $$status; \
 	fi
 
 # Clean rule to remove the target

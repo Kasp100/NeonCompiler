@@ -24,7 +24,13 @@ The command line expects a task (`analyse` or `build`) and one or more source fi
 
 ## Tests
 
-Tests use the bundled doctest framework. Run the relevant component target:
+Tests use the bundled doctest framework. Run every suite with:
+
+```sh
+make test
+```
+
+For a focused run, use the relevant component target:
 
 ```sh
 make tests/neon_compiler/lexer

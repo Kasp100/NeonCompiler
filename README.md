@@ -30,6 +30,9 @@ NeonCompiler uses [doctest](https://github.com/doctest/doctest) for unit testing
 Individual test suites can be built and executed using `make`:
 
 ```sh
+# All test suites
+make test
+
 # Lexer tests
 make tests/neon_compiler/lexer
 
