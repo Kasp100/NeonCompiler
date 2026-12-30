@@ -21,7 +21,7 @@ public:
     explicit Compiler(std::shared_ptr<logging::Logger> init_logger);
 
     bool read_file(std::unique_ptr<std::istream> stream, std::string_view file_name);
-    bool has_input_errors() const;
+    bool has_read_errors() const;
     void build() const;
     neon_compiler::analysis::AnalysisResult generate_analysis() const;
 
@@ -32,7 +32,7 @@ private:
     std::unordered_map<std::string, std::vector<lexer::TokenisationError>> file_lexer_errors;
     std::shared_ptr<neon_compiler::ast::nodes::Root> root_node;
     std::shared_ptr<neon_compiler::parser::OperatorMap> operator_map;
-    bool input_errors = false;
+    bool read_errors = false;
 };
 
 }

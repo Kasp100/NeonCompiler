@@ -51,13 +51,13 @@ TEST_CASE("Compiler returns lexical diagnostics in its analysis result")
     CHECK(result.entries()[0].info.value() == neon_compiler::lexer::error_messages::CHARACTER_LITERAL_TOO_LONG);
 }
 
-TEST_CASE("Compiler reports lexical failures through its input status")
+TEST_CASE("Compiler retains lexical diagnostics without treating analysis as a read failure")
 {
     std::shared_ptr<logging::Logger> logger = std::make_shared<logging::Logger>();
     neon_compiler::Compiler compiler{logger};
 
-    CHECK_FALSE(compiler.read_file(std::make_unique<std::istringstream>("'ab'"), "lexical.neon"));
-    CHECK(compiler.has_input_errors());
+    CHECK(compiler.read_file(std::make_unique<std::istringstream>("'ab'"), "lexical.neon"));
+    CHECK_FALSE(compiler.has_read_errors());
 }
 
 TEST_CASE("Compiler reports stream read failures through its input status")
@@ -78,7 +78,7 @@ TEST_CASE("Compiler reports stream read failures through its input status")
     neon_compiler::Compiler compiler{logger};
 
     CHECK_FALSE(compiler.read_file(std::move(stream), "unreadable.neon"));
-    CHECK(compiler.has_input_errors());
+    CHECK(compiler.has_read_errors());
 }
 
 TEST_CASE("Compiler returns parser diagnostics in its analysis result")

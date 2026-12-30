@@ -25,14 +25,18 @@ int main(int argc, char** argv)
     std::function<int(void)> task_runnable;
     if(task == TASK_BUILD)
     {
-        task_runnable = [&compiler]() { compiler.build(); return 0; };
+        task_runnable = [&compiler]()
+        {
+            return compiler.generate_analysis().has_errors() ? 1 : 0;
+        };
         logger->info("Building...");
     }
     else if(task == TASK_ANALYSE)
     {
         task_runnable = [&compiler]()
         {
-            return compiler.generate_analysis().has_errors() || compiler.has_input_errors() ? 1 : 0;
+            compiler.generate_analysis();
+            return 0;
         };
         logger->info("Analysing...");
     }
@@ -59,5 +63,5 @@ int main(int argc, char** argv)
     }
 
     const int task_status = task_runnable();
-    return file_open_failed || compiler.has_input_errors() || task_status != 0 ? 1 : 0;
+    return file_open_failed || compiler.has_read_errors() || task_status != 0 ? 1 : 0;
 }
