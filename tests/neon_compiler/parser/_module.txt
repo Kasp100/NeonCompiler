@@ -1,10 +1,8 @@
 operator_test
 parser_test
 ../../../logging/logger
-../../../reading/char_reader
 ../../../neon_compiler/token
 ../../../neon_compiler/token_reader
-../../../neon_compiler/lexer/lexer
 ../../../neon_compiler/parser/expression_parser
 ../../../neon_compiler/parser/parser
 ../../../neon_compiler/parser/operator
