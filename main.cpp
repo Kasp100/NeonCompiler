@@ -32,7 +32,7 @@ int main(int argc, char** argv)
     {
         task_runnable = [&compiler]()
         {
-            return compiler.generate_analysis().has_errors() ? 1 : 0;
+            return compiler.generate_analysis().has_errors() || compiler.has_input_errors() ? 1 : 0;
         };
         logger->info("Analysing...");
     }
@@ -42,6 +42,7 @@ int main(int argc, char** argv)
         return 1;
     }
 
+    bool file_open_failed = false;
     for (int i = 2; i < argc; ++i)
     {
         const char* file_name = argv[i];
@@ -50,11 +51,13 @@ int main(int argc, char** argv)
 
         if (!file_reader->open_file(file_name))
         {
-            return 1;
+            file_open_failed = true;
+            continue;
         }
 
         compiler.read_file(file_reader->move_stream(), std::string_view{file_name});
     }
 
-    return task_runnable();
+    const int task_status = task_runnable();
+    return file_open_failed || compiler.has_input_errors() || task_status != 0 ? 1 : 0;
 }
